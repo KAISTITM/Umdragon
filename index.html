@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냉제로</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#a8dcb9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="냉제로">
+<meta name="claude:search" content="폐냉매 회수 기사용 모바일 앱. 캐릭터 냉매언즈가 누적 회수량에 따라 아이언부터 챌린저까지 계급이 오른다. 기사가 현장 정보와 명판 사진을 입력하고, 냉매 용기 QR을 사진으로 찍어 인증한 뒤 계량값과 함께 기록을 서버로 전송한다. 민트색 냉매통 캐릭터가 시작 화면에 등장하고, 개인별 회수 랭킹, 첫 회수 쿠폰 이벤트, 캐릭터 이모티콘, 본부용 검토·쿠폰 발송·용기 QR 라벨 화면이 있다. 탄소크레딧 회수 기록 앱, 현장 작업 일지.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf7ef,#0d1713);--card:light-dark(#fff,#16241e);--ink:light-dark(#18212a,#e6f2ea);--sub:light-dark(#55636b,#9fb3a8);--line:light-dark(#d5e6dc,#284036);--mint:#a8dcb9;--leaf:#6cc995;--deep:light-dark(#17684a,#5fd39a);--onDeep:light-dark(#fff,#08170f);--coin:#ffcf3a;--pink:#f4a9bb;--red:light-dark(#c8322b,#ff7a70);--soft:light-dark(#f3faf5,#1b2c25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.jua{font-family:Jua,Pretendard,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#splash{position:fixed;inset:0;z-index:50;background:#a8dcb9;display:grid;place-items:center;overflow:hidden;transition:opacity .45s,transform .45s}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash .stage{display:grid;justify-items:center;gap:6px;text-align:center;color:#18212a;padding:24px}
+#splash .hero{width:min(62vw,250px);animation:drop 1s cubic-bezier(.3,1.4,.5,1) both}
+#splash h1{font-size:clamp(48px,14vw,64px);letter-spacing:1px;animation:pop .6s .7s both}
+#splash p{margin:0;font-size:17px;font-weight:600;animation:pop .6s .95s both}
+#splash .evt{margin-top:14px;background:#ffcf3a;border:3px solid #18212a;border-radius:14px;padding:8px 16px;font-family:Jua;font-size:19px;transform:rotate(-2deg);animation:pop .5s 1.15s both}
+#splash .go{margin-top:22px;border:3px solid #18212a;background:#18212a;color:#fff;border-radius:999px;padding:12px 34px;font-size:18px;font-weight:700;animation:pop .5s 1.3s both}
+#splash .skip{position:absolute;right:16px;top:14px;background:none;border:0;color:#18212a;font-weight:600;padding:10px}
+#splash .fl{position:absolute;font-family:Jua;color:#fff;opacity:.85;animation:float 6s linear infinite}
+@keyframes drop{0%{transform:translateY(-130vh)}60%{transform:translateY(0) scale(1.12,.86)}78%{transform:scale(.95,1.06)}100%{transform:none}}
+@keyframes pop{0%{opacity:0;transform:translateY(14px) scale(.8)}100%{opacity:1;transform:none}}
+@keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-18px)}100%{transform:translateY(0)}}
+.nz .aR.wv{transform-box:view-box;transform-origin:158px 116px;animation:wave 1.1s 1s ease-in-out 3}
+.nz .lf{transform-box:view-box;transform-origin:112px 38px;animation:leaf 2.4s ease-in-out infinite}
+.nz .ey{transform-box:fill-box;transform-origin:center;animation:blink 4s 2s infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-22deg)}65%{transform:rotate(14deg)}}
+@keyframes leaf{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+</style>
+<div id="splash" role="dialog" aria-label="냉제로 시작 화면">
+  <button class="skip" id="skip">건너뛰기</button>
+  <span class="fl" style="left:8%;top:14%;font-size:30px">CO₂</span>
+  <span class="fl" style="right:10%;top:22%;font-size:22px;animation-delay:-2s">❄</span>
+  <span class="fl" style="left:14%;bottom:18%;font-size:24px;animation-delay:-4s">❄</span>
+  <span class="fl" style="right:14%;bottom:24%;font-size:28px;animation-delay:-1s">₩</span>
+  <div class="stage">
+    <div class="hero" id="heroNz"></div>
+    <h1>냉제로</h1>
+    <p>버려지는 냉매, 회수하면 보상이 됩니다</p>
+    <div class="evt" id="spEvt">첫 회수하면 배민 치킨 + 치즈볼 쏩니다!</div>
+    <button class="go" id="go">시작하기</button>
+  </div>
+</div>
+
+<style>
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .mini{width:38px;height:38px}
+.top h2{font-size:24px;flex:1}
+.net{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--sub)}
+.net.on{color:var(--deep)}
+.view{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-weight:700;font-size:16px}
+.btn.p{background:var(--deep);border-color:var(--deep);color:var(--onDeep)}
+.btn.y{background:var(--coin);border-color:#18212a;color:#18212a}
+.btn.w{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+label.f>span i{color:var(--red);font-style:normal}
+label.f small{display:block;color:var(--sub);font-size:13px;margin-top:4px}
+input[type=text],input[type=tel],input[type=number],input[type=datetime-local],select,textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--deep);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--onDeep)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:10px 0}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--deep);flex:none}
+.warn{border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;background:light-dark(#fdecea,#3a1916);color:var(--red);margin:8px 0}
+.ok{border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;background:light-dark(#e3f6ea,#123224);color:var(--deep);margin:8px 0}
+.muted{color:var(--sub);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs div{max-width:520px;margin:0 auto;display:flex;justify-content:space-around;align-items:flex-end}
+nav.tabs button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub);min-width:60px;min-height:52px;padding:4px}
+nav.tabs button[aria-current=page]{color:var(--deep)}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs .plus[aria-current]{color:var(--onDeep)}
+nav.tabs .plus{width:62px;height:62px;border-radius:50%;background:var(--deep);color:var(--onDeep);margin-top:-26px;border:4px solid var(--bg);place-content:center}
+nav.tabs .plus svg{width:28px;height:28px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:60;background:#18212a;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;max-width:90vw;animation:pop .3s both}
+</style>
+<div id="app" aria-hidden="true">
+  <header class="top">
+    <div class="mini" id="topNz"></div>
+    <h2>냉제로</h2>
+    <span class="net" id="net">연결 중</span>
+  </header>
+
+  <!-- 기사 등록 -->
+  <style>
+  .reg-hero{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .reg-hero .c{width:96px;flex:none}
+  .reg-hero h3{font-size:26px;margin-bottom:4px}
+  </style>
+  <section class="view hide" id="v-reg">
+    <div class="reg-hero"><div class="c" id="regNz"></div><div><h3>기사님, 반가워요!</h3><div class="muted">회수 기록이 탄소크레딧 인증 서류가 됩니다. 처음 한 번만 등록하면 됩니다.</div><div class="evb" style="margin-top:8px">첫 회수 이벤트: 배달의민족 치킨 + 치즈볼 쿠폰 증정</div></div></div>
+    <form class="card" id="regForm">
+      <label class="f"><span>이름 <i>*</i></span><input type="text" id="r-name" required autocomplete="name"></label>
+      <label class="f"><span>휴대폰 번호 <i>*</i></span><input type="tel" id="r-phone" required placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
+      <label class="f"><span>소속 업체명 <i>*</i></span><input type="text" id="r-company" required placeholder="개인 기사는 ‘개인’"></label>
+      <label class="f"><span>사업자등록번호</span><input type="text" id="r-biz" inputmode="numeric" placeholder="000-00-00000"><small>보상 정산 시 세금계산서 발행에 사용</small></label>
+      <label class="f"><span>냉매회수업 등록번호</span><input type="text" id="r-reg"><small>등록 업체 소속이면 입력. 없으면 냉제로가 장비를 대여해 드립니다</small></label>
+      <label class="f"><span>활동 지역 <i>*</i></span><select id="r-area" required></select></label>
+      <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">주로 가는 현장</span><div class="chips" id="r-routes"></div></div>
+      <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">회수 장비</span><div class="chips" id="r-equip"></div></div>
+      <div class="ok" style="font-weight:500">보상은 거점 확인 후 등록 계좌로 지급됩니다. 계좌는 첫 정산 때 냉제로 담당자가 전화로 확인합니다.</div>
+      <label class="chk"><input type="checkbox" id="r-agree" required><span>회수 기록(사진·위치·시간·계량값)을 탄소크레딧 인증기관에 제출하는 데 동의합니다. <b>(필수)</b></span></label>
+      <label class="chk"><input type="checkbox" id="r-priv" required><span>이름·연락처 등 개인정보 수집·이용에 동의합니다. <b>(필수)</b></span></label>
+      <button class="btn p w" type="submit">등록하고 시작하기</button>
+    </form>
+  </section>
+
+  <!-- 홈 -->
+  <style>
+  .greet{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:end;gap:8px;background:var(--mint);color:#18212a;border-radius:22px;padding:18px 16px 0;margin-bottom:14px;overflow:hidden}
+  .greet h3{font-size:26px;margin-bottom:6px}
+  .greet p{margin:0 0 6px;font-size:15px;font-weight:600}
+  .greet .lv{display:inline-block;background:#18212a;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
+  .greet .bar{height:10px;background:#ffffff99;border-radius:99px;overflow:hidden;margin:6px 0 16px;border:1.5px solid #18212a}
+  .greet .bar i{display:block;height:100%;background:var(--coin)}
+  .greet .c{margin-bottom:-12px}
+  .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  .stat div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px}
+  .stat b{display:block;font-family:Jua;font-size:24px;font-weight:400;line-height:1.1}
+  .stat span{font-size:12px;color:var(--sub);font-weight:600}
+  .big-go{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--deep);color:var(--onDeep);border:0;border-radius:20px;padding:16px;margin-bottom:14px}
+  .big-go .c{width:64px;flex:none}
+  .big-go b{font-family:Jua;font-size:22px;font-weight:400;display:block}
+  .rec{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .rec:first-of-type{border-top:0}
+  .rec .tg{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:13px;border:1.5px solid var(--line)}
+  .rec .tx{flex:1}
+  .rec .tx b{display:block;font-size:15px}
+  .rec .tx span{font-size:13px;color:var(--sub)}
+  .st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .st.sent{background:light-dark(#e6eef9,#1a2840);color:light-dark(#2457a6,#8fb6ff)}
+  .st.ok{background:light-dark(#e3f6ea,#123224);color:var(--deep)}
+  .st.rej{background:light-dark(#fdecea,#3a1916);color:var(--red)}
+  .st.q{background:light-dark(#fff3cc,#3a3012);color:light-dark(#8a6400,#ffd76a)}
+  .tip{display:flex;gap:10px;align-items:center}
+  .evb{display:inline-block;background:var(--coin);color:#18212a;border-radius:10px;padding:4px 10px;font-weight:700;font-size:14px}
+  .evcard{display:flex;gap:12px;align-items:center;background:var(--coin);color:#18212a;border:2.5px solid #18212a;border-radius:20px;padding:14px;margin-bottom:14px}
+  .evcard:empty{display:none}
+  .evcard .c{width:70px;flex:none}
+  .evcard b{font-family:Jua;font-weight:400;font-size:21px;display:block;line-height:1.15}
+  .evcard span{font-size:14px;font-weight:600}
+  .evcard small{display:block;font-size:12px;margin-top:4px;opacity:.75}
+  .rkcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+  .rkcard .n{font-family:Jua;font-size:38px;line-height:1;color:var(--deep);flex:none;min-width:58px;text-align:center}
+  .rkcard b{display:block;font-size:16px}
+  .rkcard span{font-size:13px;color:var(--sub)}
+  .tip .c{width:54px;flex:none}
+  .prio{display:grid;gap:6px;margin-top:10px}
+  .prio div{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;font-weight:600}
+  .prio i{display:block;height:12px;border-radius:99px;background:var(--leaf)}
+  </style>
+  <section class="view hide" id="v-home">
+    <div class="greet">
+      <div>
+        <span class="lv" id="h-lv">아이언 IV</span>
+        <h3 id="h-hi">기사님, 안녕하세요</h3>
+        <p id="h-next">첫 회수를 기록해 보세요</p>
+        <div class="bar"><i id="h-bar" style="width:0%"></i></div>
+      </div>
+      <div class="c" id="homeNz"></div>
+    </div>
+    <div class="stat">
+      <div><b id="h-kg">0</b><span>이번 달 회수(kg)</span></div>
+      <div><b id="h-won">0</b><span>보상(원)</span></div>
+      <div><b id="h-co2">0</b><span>감축(tCO₂e)</span></div>
+    </div>
+    <button class="big-go" id="h-start"><div class="c" id="goNz"></div><div><b>회수 기록 시작</b><span>현장 → 명판 → 용기 QR → 계량 → 전송</span></div></button>
+    <div class="evcard" id="h-evt"></div>
+    <button class="rkcard" id="h-rank"></button>
+    <div class="card hide" id="h-outbox"><div class="row"><div><b>전송 대기 <span id="h-qn">0</span>건</b><div class="muted">연결되면 자동으로 보내요</div></div><button class="btn" id="h-resend" style="flex:none">지금 보내기</button></div></div>
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:6px">내 회수 기록</h3>
+      <div id="h-list"></div>
+    </div>
+    <div class="card">
+      <div class="tip"><div class="c" id="tipNz"></div><div><b>냉동·냉장 R-404A를 먼저 잡으세요</b><div class="muted">같은 1kg이라도 감축량이 가장 커요. 1kg당 감축량(tCO₂e)</div></div></div>
+      <div class="prio" id="h-prio"></div>
+    </div>
+  </section>
+
+  <!-- 회수 기록 -->
+  <style>
+  .steps{display:flex;gap:4px;margin-bottom:14px}
+  .steps div{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--sub)}
+  .steps div::before{content:"";display:block;height:6px;border-radius:99px;background:var(--line);margin-bottom:6px}
+  .steps div.on{color:var(--deep)}
+  .steps div.on::before{background:var(--deep)}
+  .shead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .shead .c{width:58px;flex:none}
+  .shead h3{font-size:24px}
+  .shot{display:grid;place-items:center;gap:6px;min-height:150px;border:2px dashed var(--line);border-radius:16px;background:var(--soft);text-align:center;padding:12px;cursor:pointer;position:relative;overflow:hidden}
+  .shot img{max-width:100%;max-height:260px;border-radius:10px}
+  .shot b{font-size:16px}
+  .shot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .qrbox{display:grid;place-items:center;gap:8px;min-height:190px;border-radius:18px;background:#18212a;color:#fff;text-align:center;padding:16px;position:relative;overflow:hidden}
+  .qrbox input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .qrbox .frame{width:120px;height:120px;border:4px solid var(--coin);border-radius:18px;position:relative}
+  .qrbox .frame::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;background:var(--coin);animation:scan 1.6s ease-in-out infinite alternate}
+  @keyframes scan{0%{top:12%}100%{top:86%}}
+  .qrres{display:flex;gap:12px;align-items:center;border:2px solid var(--deep);border-radius:16px;padding:12px;margin-top:12px}
+  .qrres .ic{flex:none;width:48px;height:48px;border-radius:50%;background:var(--deep);color:var(--onDeep);display:grid;place-items:center;font-size:24px;font-weight:800}
+  .kgbig{text-align:center;padding:14px;border-radius:16px;background:var(--mint);color:#18212a;margin:6px 0 12px}
+  .kgbig b{font-family:Jua;font-size:46px;font-weight:400;line-height:1}
+  .sum{width:100%;border-collapse:collapse;font-size:14px}
+  .sum td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+  .sum td:first-child{color:var(--sub);width:38%;font-weight:600}
+  .est{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+  .est div{border-radius:14px;padding:12px;background:var(--soft);border:1px solid var(--line)}
+  .est b{display:block;font-family:Jua;font-size:24px;font-weight:400}
+  .est span{font-size:12px;color:var(--sub);font-weight:600}
+  .navb{display:flex;gap:10px;margin-top:6px}
+  .navb .btn{flex:1}
+  .sending{display:grid;justify-items:center;gap:10px;text-align:center;padding:30px 10px}
+  .sending .c{width:150px;animation:float 1.2s ease-in-out infinite}
+  .prog{width:100%;max-width:300px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:var(--deep);transition:width .4s}
+  .done .c{width:200px;animation:pop .6s both}
+  .done .evcard .c{width:72px;animation:none}
+  .done h3{font-size:30px}
+  .rid{font-family:ui-monospace,monospace;font-size:14px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  </style>
+  <section class="view hide" id="v-rec">
+    <div class="steps" id="steps"></div>
+    <div id="recBody"></div>
+  </section>
+
+  <!-- 이모티콘 -->
+  <style>
+  .stk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stk button{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:8px 6px 10px;display:grid;justify-items:center;gap:2px}
+  .stk button:hover .c{animation:boing .5s}
+  .stk .c{width:100%;max-width:110px}
+  .stk span{font-family:Jua;font-size:15px;line-height:1.15}
+  @keyframes boing{0%{transform:scale(1)}40%{transform:scale(1.12,.9)}70%{transform:scale(.95,1.05)}100%{transform:none}}
+  .ehead{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .ehead .c{width:84px;flex:none}
+  .ehead h3{font-size:26px}
+  .modal{position:fixed;inset:0;z-index:70;background:#000a;display:grid;place-items:center;padding:20px}
+  .modal .box{background:var(--card);border-radius:24px;padding:20px;max-width:380px;width:100%;text-align:center}
+  .modal .c{width:220px;margin:0 auto;animation:boing .6s}
+  .bub{display:inline-block;font-family:Jua;font-size:26px;border:3px solid #18212a;background:#fff;color:#18212a;border-radius:18px;padding:6px 16px;margin-bottom:8px}
+  </style>
+  <section class="view hide" id="v-emo">
+    <div class="ehead"><div class="c" id="emoNz"></div><div><h3>냉제로 이모티콘</h3><div class="muted">눌러서 크게 보고, 저장해서 단톡방에 보내세요</div></div></div>
+    <div class="stk" id="stk"></div>
+  </section>
+
+  <!-- 랭킹 -->
+  <style>
+  .rhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .rhead .c{width:80px;flex:none}
+  .rhead h3{font-size:26px}
+  .rkf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:6px 0 14px}
+  .pod div{text-align:center}
+  .pod .c{margin:0 auto}
+  .pod .st1 .c{width:100%;max-width:130px}
+  .pod .st2 .c,.pod .st3 .c{width:82%;max-width:100px}
+  .pod .bl{border-radius:14px 14px 0 0;background:var(--mint);color:#18212a;border:2px solid #18212a;border-bottom:0;padding:8px 4px;font-weight:700;font-size:13px}
+  .pod .st1 .bl{min-height:96px;background:#ffcf3a}
+  .pod .st2 .bl{min-height:70px;background:#dfe6ea}
+  .pod .st3 .bl{min-height:56px;background:#f0c9a4}
+  .pod .bl b{display:block;font-family:Jua;font-weight:400;font-size:22px}
+  .pod .nm{font-weight:700;font-size:14px;margin-top:4px}
+  .rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 6px;border-top:1px solid var(--line)}
+  .rk:first-child{border-top:0}
+  .rk .no{font-family:Jua;font-size:22px;text-align:center}
+  .rk b{display:block;font-size:15px}
+  .rk span{font-size:13px;color:var(--sub)}
+  .rk.me{background:light-dark(#e3f6ea,#123224);border-radius:12px}
+  .rk .v{text-align:right;font-weight:800}
+  </style>
+  <section class="view hide" id="v-rank">
+    <div class="rhead"><div class="c" id="rkNz"></div><div><h3>회수 랭킹</h3><div class="muted">거점 확인을 통과한 회수량만 집계해요</div><div class="muted hide" id="rk-demo" style="font-size:13px">시연용 예시 데이터</div></div></div>
+    <div class="rkf" id="rk-per"></div>
+    <div class="rkf" id="rk-by"></div>
+    <div class="pod" id="rk-pod"></div>
+    <div class="card" id="rk-list"></div>
+  </section>
+
+  <!-- 내 정보 -->
+  <style>
+  .ladder{display:grid;gap:4px;margin-top:12px}
+  .ladder div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;font-size:14px}
+  .ladder i{width:18px;height:18px;border-radius:5px;border:2px solid #18212a;transform:rotate(45deg)}
+  .ladder span{color:var(--sub);font-size:13px}
+  .ladder .on{background:light-dark(#e3f6ea,#123224);outline:2px solid var(--deep)}
+  .tpill{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;border:1.5px solid #18212a;margin-left:6px;vertical-align:1px;color:#18212a}
+  .lvup .c{width:230px}
+  </style>
+  <section class="view hide" id="v-me">
+    <div class="card" id="meTier"></div>
+    <div class="card" id="meCard"></div>
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:8px">보상 기준</h3>
+      <div class="muted" id="meRule"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:8px">회수 대상</h3>
+      <div class="muted">20RT 미만 상업·산업용 기기의 수리·철거 현장, 고물상 기기. 20RT 이상 기기(법적 회수 의무 대상), 가정용 폐가전, 제조사 서비스센터 수리분은 크레딧 대상이 아니라 접수하지 않습니다.</div>
+    </div>
+  </section>
+
+  <!-- 본부 -->
+  <style>
+  .atabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+  .atabs .chip{flex:none}
+  .ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+  .ar:first-child{border-top:0}
+  .ar b{font-size:15px}
+  .ar span{font-size:13px;color:var(--sub)}
+  .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+  .photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .photos div{aspect-ratio:1;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--sub);text-align:center}
+  .qrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .qrs div{background:#fff;color:#18212a;border:2px solid #18212a;border-radius:14px;padding:10px;text-align:center;font-size:13px;font-weight:700}
+  .qrs svg{width:100%;height:auto;display:block}
+  .astat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .astat div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .astat b{display:block;font-family:Jua;font-size:22px;font-weight:400}
+  .astat span{font-size:12px;color:var(--sub);font-weight:600}
+  </style>
+  <section class="view hide" id="v-hq">
+    <div class="atabs" id="atabs"></div>
+    <div id="hqBody"></div>
+  </section>
+</div>
+
+<nav class="tabs hide" id="tabs" aria-label="메뉴"><div>
+  <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+  <button data-v="emo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.5q4 3.5 8 0"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg>이모티콘</button>
+  <button data-v="rec" class="plus" aria-label="회수 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>내 정보</button>
+  <button data-v="hq" class="hide" id="hqTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg>본부</button>
+</div></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ---------- 기본 ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n||0).toLocaleString('ko-KR');
+const f1=n=>(Math.round((n||0)*10)/10).toLocaleString('ko-KR');
+const f2=n=>(Math.round((n||0)*100)/100).toLocaleString('ko-KR');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+const dt=t=>{const d=new Date(t);return `${d.getMonth()+1}.${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const localInput=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const DEMO=location.hash==='#demo';const MEM={};
+const ls=DEMO?{get(k,d){return k in MEM?JSON.parse(MEM[k]):d},set(k,v){MEM[k]=JSON.stringify(v);return true}}:{get(k,d){try{const v=localStorage.getItem('nz_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nz_'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const toast=(m,ms=2600)=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)};
+
+const REF={
+ 'R-404A':{gwp:3943,use:'냉동·냉장'},
+ 'R-410A':{gwp:1924,use:'에어컨'},
+ 'R-22':{gwp:1760,use:'구형 에어컨'},
+ 'R-134a':{gwp:1300,use:'차량·칠러'},
+ 'R-32':{gwp:677,use:'최신 에어컨'},
+ '혼합·미상':{gwp:0,use:'성분검사로 확인'}
+};
+const AREAS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+const ROUTES=['수리 현장','철거 현장','고물상'];
+const EQUIP=['회수기 보유','회수용기 보유','장비 대여 필요'];
+const DEVICES=['시스템에어컨(상업용)','스탠드·벽걸이 에어컨(상업용)','냉동·냉장 쇼케이스','업소용 냉장·냉동고','냉동창고 유닛','칠러','차량 에어컨','기타 상업·산업용'];
+let cfg={unit:15000,rate:0.7,recog:0.9,couponOn:true,couponItem:'치킨 + 치즈볼'};
+const credit=(kg,ref)=>kg*((REF[ref]||{}).gwp||0)*cfg.recog/1000;
+const reward=kg=>kg*cfg.unit*cfg.rate;
+
+/* ---------- 냉매언즈 계급 (LoL 계급과 같은 순서) ---------- */
+const TIERS=[
+ {n:'아이언',k:0,c:'#7d838a'},{n:'브론즈',k:20,c:'#b87340'},{n:'실버',k:50,c:'#aab7c3'},{n:'골드',k:100,c:'#f0b93a'},
+ {n:'플래티넘',k:200,c:'#3fb5a6'},{n:'에메랄드',k:350,c:'#22a866'},{n:'다이아몬드',k:550,c:'#6f8dff'},
+ {n:'마스터',k:800,c:'#a35ad8',solo:1},{n:'그랜드마스터',k:1200,c:'#e04848',solo:1},{n:'챌린저',k:2000,c:'#ffcf3a',solo:1}];
+const DIVS=['IV','III','II','I'];
+const tInk=i=>[2,3,9].includes(i)?'#18212a':'#fff';
+function tierOf(kg){
+ kg=kg||0;let i=0;TIERS.forEach((t,j)=>{if(kg>=t.k)i=j});
+ const t=TIERS[i],nx=TIERS[i+1];
+ if(t.solo||!nx)return {i,name:t.n,full:t.n,c:t.c,from:t.k,to:nx?nx.k:t.k,next:nx?nx.n:null};
+ const st=(nx.k-t.k)/4,d=Math.min(3,Math.floor((kg-t.k)/st)),from=t.k+d*st,to=d<3?from+st:nx.k;
+ return {i,name:t.n,full:t.n+' '+DIVS[d],c:t.c,from,to,next:d<3?t.n+' '+DIVS[d+1]:nx.n+(nx.solo?'':' IV')};
+}
+
+/* ---------- 캐릭터 ---------- */
+const S='#18212a';
+const crown=c=>`<path d="M74 30 L70 6 L86 18 L100 2 L114 18 L130 6 L126 30Z" fill="${c}" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="100" cy="20" r="3.5" fill="#f4a9bb" stroke="${S}" stroke-width="2"/>`;
+function nz(o={}){
+ const {eyes='o',mouth='smile',arms='down',fx=[],tilt=0,wave=false,cls='',tier=-1}=o;
+ const tc=tier>=0?TIERS[tier].c:'';
+ const back=tier<0?'':`<path d="M100 14 L182 48 L172 166 L100 214 L28 166 L18 48Z" fill="${tc}" stroke="${S}" stroke-width="4" stroke-linejoin="round" opacity=".95"/>`+(tier>=6?`<path d="M30 90 Q-6 70 -2 34 Q18 60 34 62 Q8 40 16 14 Q36 48 44 70Z M170 90 Q206 70 202 34 Q182 60 166 62 Q192 40 184 14 Q164 48 156 70Z" fill="#fff" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/>`:'');
+ const front=tier>=7?crown(tc):'';
+ const A={
+  down:['M42 122 Q22 138 26 162','M158 122 Q178 138 174 162'],
+  wave:['M42 122 Q22 138 26 162','M158 116 Q186 98 178 68'],
+  up:['M42 116 Q14 98 22 68','M158 116 Q186 98 178 68'],
+  hip:['M42 118 Q18 130 42 152','M158 118 Q182 130 158 152'],
+  salute:['M42 122 Q22 138 26 162','M158 118 Q186 104 150 80'],
+  hug:['M42 122 Q30 150 70 160','M158 122 Q170 150 130 160']
+ }[arms];
+ const eye=(x,k)=>{
+  if(k==='happy')return `<path d="M${x-12} 108 Q${x} 92 ${x+12} 108" fill="none" stroke="${S}" stroke-width="6" stroke-linecap="round"/>`;
+  if(k==='closed')return `<path d="M${x-12} 104 Q${x} 113 ${x+12} 104" fill="none" stroke="${S}" stroke-width="5" stroke-linecap="round"/>`;
+  if(k==='star')return `<path d="M${x} 90 L${x+4.5} 100 L${x+15} 101 L${x+7} 108 L${x+9.5} 119 L${x} 113 L${x-9.5} 119 L${x-7} 108 L${x-15} 101 L${x-4.5} 100Z" fill="#ffcf3a" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  const r=k==='big'?15:13,p=k==='big'?8:6.5;
+  return `<g class="ey"><circle cx="${x}" cy="105" r="${r}" fill="#fff" stroke="${S}" stroke-width="4"/><circle cx="${x+1.5}" cy="107" r="${p}" fill="${S}"/><circle cx="${x+4}" cy="103" r="2.4" fill="#fff"/>${k==='big'?`<circle cx="${x-3}" cy="111" r="1.4" fill="#fff"/>`:''}</g>`;
+ };
+ const le=eyes==='wink'?'o':eyes, re=eyes==='wink'?'happy':eyes;
+ const M={
+  smile:`<path d="M86 136 Q100 149 114 136" fill="none" stroke="${S}" stroke-width="4.5" stroke-linecap="round"/>`,
+  open:`<path d="M85 133 L115 133 Q113 154 100 154 Q87 154 85 133Z" fill="${S}"/><ellipse cx="100" cy="148" rx="7" ry="4.5" fill="#f28aa0"/>`,
+  o:`<ellipse cx="100" cy="141" rx="7" ry="8.5" fill="${S}"/>`,
+  flat:`<path d="M90 140 L110 140" stroke="${S}" stroke-width="4.5" stroke-linecap="round"/>`,
+  grin:`<path d="M80 133 Q100 158 120 133Z" fill="#fff" stroke="${S}" stroke-width="4" stroke-linejoin="round"/>`,
+  wavy:`<path d="M86 141 q4.5 -5 9 0 t9 0 t9 0" fill="none" stroke="${S}" stroke-width="4" stroke-linecap="round"/>`
+ }[mouth];
+ const F={
+  sparkle:`<path d="M182 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#ffcf3a" stroke="${S}" stroke-width="2.5"/><path d="M16 70 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffcf3a" stroke="${S}" stroke-width="2.5"/>`,
+  heart:`<path d="M182 30 c-8 -12 -26 -4 -18 10 l18 18 18 -18 c8 -14 -10 -22 -18 -10z" fill="#f4a9bb" stroke="${S}" stroke-width="3"/>`,
+  sweat:`<path d="M30 52 q-10 16 0 20 q10 -4 0 -20z" fill="#7cc6f2" stroke="${S}" stroke-width="2.5"/>`,
+  coin:`<circle cx="184" cy="44" r="20" fill="#ffcf3a" stroke="${S}" stroke-width="3.5"/><circle cx="184" cy="44" r="14" fill="none" stroke="#e0a800" stroke-width="2"/><text x="184" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="${S}" font-family="sans-serif">₩</text>`,
+  check:`<circle cx="182" cy="44" r="20" fill="#6cc995" stroke="${S}" stroke-width="3.5"/><path d="M172 44 l7 7 13 -14" fill="none" stroke="${S}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  zzz:`<text x="168" y="46" font-size="26" font-weight="900" fill="${S}" font-family="sans-serif">z</text><text x="184" y="28" font-size="18" font-weight="900" fill="${S}" font-family="sans-serif">z</text>`,
+  snow:`<g stroke="#7cc6f2" stroke-width="4" stroke-linecap="round"><path d="M184 22v40M166 32l36 20M166 52l36-20"/></g>`,
+  q:`<text x="172" y="54" font-size="40" font-weight="900" fill="#ff6b5a" stroke="${S}" stroke-width="1.5" font-family="sans-serif">?</text>`,
+  bolt:`<path d="M186 14 L170 44 H184 L176 70 L198 36 H184 L192 14Z" fill="#ffcf3a" stroke="${S}" stroke-width="3" stroke-linejoin="round"/>`,
+  gift:`<rect x="166" y="36" width="36" height="28" rx="3" fill="#f4a9bb" stroke="${S}" stroke-width="3"/><rect x="162" y="28" width="44" height="11" rx="2" fill="#f4a9bb" stroke="${S}" stroke-width="3"/><path d="M184 28v36" stroke="#ffcf3a" stroke-width="6"/><path d="M184 28 q-14 -16 -16 -2z M184 28 q14 -16 16 -2z" fill="#ffcf3a" stroke="${S}" stroke-width="2.5"/>`,
+  crown1:crown('#ffcf3a'),crown2:crown('#dfe6ea'),crown3:crown('#f0c9a4'),
+  earth:`<circle cx="182" cy="44" r="20" fill="#6cb4ee" stroke="${S}" stroke-width="3.5"/><path d="M170 36 q8 -6 12 2 q-2 8 -10 6z M186 50 q8 -4 10 4 q-6 6 -10 -4z" fill="#7fd08a" stroke="${S}" stroke-width="2"/>`
+ };
+ return `<svg class="nz ${cls}" viewBox="-6 0 216 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="냉매언즈">${back}<g transform="rotate(${tilt} 100 120)">
+ <rect x="66" y="186" width="18" height="28" rx="3" fill="${S}"/><rect x="116" y="186" width="18" height="28" rx="3" fill="${S}"/>
+ <path class="aL" d="${A[0]}" fill="none" stroke="${S}" stroke-width="5.5" stroke-linecap="round"/>
+ <path class="aR${wave?' wv':''}" d="${A[1]}" fill="none" stroke="${S}" stroke-width="5.5" stroke-linecap="round"/>
+ <rect x="40" y="56" width="120" height="136" rx="30" fill="#a8dcb9" stroke="${S}" stroke-width="6"/>
+ <rect x="84" y="36" width="32" height="24" rx="3" fill="${S}"/>
+ <path class="lf" d="M112 38 Q124 14 150 20 Q140 42 112 38Z" fill="#7fd3a0" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/>
+ ${eye(78,le)}${eye(122,re)}
+ <ellipse cx="62" cy="128" rx="9" ry="6.5" fill="#f4a9bb"/><ellipse cx="138" cy="128" rx="9" ry="6.5" fill="#f4a9bb"/>
+ ${M}${front}</g>${fx.map(k=>F[k]||'').join('')}${tier===9?F.sparkle:''}</svg>`;
+}
+const put=(id,o)=>{const e=$(id);if(e)e.innerHTML=nz(o)};
+
+const STICKERS=[
+ {t:'회수 완료!',o:{eyes:'happy',mouth:'open',arms:'up',fx:['check','sparkle']}},
+ {t:'출동합니다',o:{eyes:'big',mouth:'grin',arms:'salute',fx:['bolt']}},
+ {t:'감사합니다',o:{eyes:'closed',mouth:'smile',arms:'hug',fx:['heart'],tilt:-8}},
+ {t:'고생하셨어요',o:{eyes:'happy',mouth:'smile',arms:'wave',fx:['heart']}},
+ {t:'오늘도 화이팅',o:{eyes:'big',mouth:'open',arms:'up',fx:['sparkle']}},
+ {t:'보상 들어왔다',o:{eyes:'star',mouth:'open',arms:'up',fx:['coin']}},
+ {t:'인증 통과!',o:{eyes:'wink',mouth:'grin',arms:'wave',fx:['check']}},
+ {t:'용기 꽉 찼어요',o:{eyes:'big',mouth:'o',arms:'hip',fx:['snow']}},
+ {t:'잠깐 쉴게요',o:{eyes:'closed',mouth:'flat',arms:'down',fx:['zzz'],tilt:6}},
+ {t:'확인했습니다',o:{eyes:'o',mouth:'smile',arms:'salute',fx:[]}},
+ {t:'앗, 새는 중?!',o:{eyes:'big',mouth:'wavy',arms:'up',fx:['sweat','q']}},
+ {t:'지구 지켰다',o:{eyes:'happy',mouth:'grin',arms:'hip',fx:['earth']}}
+];
+
+/* ---------- 스플래시 ---------- */
+put('#heroNz',{eyes:'big',mouth:'open',arms:'wave',wave:true,fx:['sparkle']});
+put('#topNz',{eyes:'o',mouth:'smile'});
+let left=false;
+const leave=()=>{if(left)return;left=true;$('#splash').classList.add('out');$('#app').removeAttribute('aria-hidden');setTimeout(()=>$('#splash').remove(),500);boot()};
+$('#go').onclick=leave;$('#skip').onclick=leave;
+if(location.hash!=="#demo")setTimeout(leave,4200);
+
+/* ---------- 상태 ---------- */
+let db=null,assets=null,dl=null,user=null,uid=ls.get('lid',null),isAdmin=false,online=false;
+if(!uid){uid='local-'+Math.random().toString(36).slice(2,10);ls.set('lid',uid)}
+let profile=ls.get('profile',null);
+let recent=ls.get('recent',[]);
+let outbox=ls.get('outbox',[]);
+let view='home';
+
+/* ---------- 화면 전환 ---------- */
+function show(v){
+ if(!profile&&v!=='reg'&&v!=='emo')v='reg';
+ view=v;
+ for(const s of document.querySelectorAll('.view'))s.classList.add('hide');
+ $('#v-'+v).classList.remove('hide');
+ $('#tabs').classList.toggle('hide',v==='reg');
+ for(const b of document.querySelectorAll('nav.tabs button'))b.setAttribute('aria-current',b.dataset.v===v?'page':'false');
+ if(v==='home')renderHome();
+ if(v==='rec')startRec();
+ if(v==='emo')renderEmo();
+ if(v==='me')renderMe();
+ if(v==='hq')renderHQ();
+ if(v==='rank')renderRank();
+ window.scrollTo(0,0);
+}
+for(const b of document.querySelectorAll('nav.tabs button'))b.onclick=()=>{
+ if(b.dataset.v==='rec'&&view==='rec'&&R.step<5){toast('작성 중인 기록이 있어요');return}
+ show(b.dataset.v)};
+
+/* ---------- 기사 등록 ---------- */
+function chipGroup(el,items,sel){
+ el.innerHTML=items.map(t=>`<button type="button" class="chip" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+}
+const chipVals=el=>[...el.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.textContent);
+function renderReg(){
+ put('#regNz',{eyes:'big',mouth:'open',arms:'wave',wave:true});
+ $('#r-area').innerHTML='<option value="">선택</option>'+AREAS.map(a=>`<option>${a}</option>`).join('');
+ const p=profile||{};
+ $('#r-name').value=p.name||'';$('#r-phone').value=p.phone||'';$('#r-company').value=p.company||'';
+ $('#r-biz').value=p.biz||'';$('#r-reg').value=p.regNo||'';$('#r-area').value=p.area||'';
+ chipGroup($('#r-routes'),ROUTES,p.routes||[]);chipGroup($('#r-equip'),EQUIP,p.equip||[]);
+ $('#r-agree').checked=!!p.agree;$('#r-priv').checked=!!p.agree;
+}
+$('#r-phone').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)});
+$('#regForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ profile={name:$('#r-name').value.trim(),phone:$('#r-phone').value.trim(),company:$('#r-company').value.trim(),biz:$('#r-biz').value.trim(),regNo:$('#r-reg').value.trim(),area:$('#r-area').value,routes:chipVals($('#r-routes')),equip:chipVals($('#r-equip')),agree:true,at:Date.now()};
+ ls.set('profile',profile);
+ await saveTech();
+ toast(profile.name+' 기사님, 등록 완료!');
+ show('home');
+});
+
+/* ---------- DB 연결 ---------- */
+async function saveTech(){
+ if(!db)return false;
+ try{await db.doc('techs/'+uid).set({uid,profile,updatedAt:Date.now()});return true}catch(e){return false}
+}
+function setNet(){const n=$('#net');n.textContent=online?'서버 연결됨':'오프라인 저장';n.classList.toggle('on',online)}
+async function connect(){
+ const c=window.claude;
+ if(!c||!c.use){setNet();return}
+ const timer=setTimeout(setNet,10000);
+ try{
+  [db,user]=await Promise.all([c.use('db'),c.use('user')]);
+  assets=await c.use('assets');dl=await c.use('downloads');
+  if(user){try{const id=await user.id();if(id){uid=id}}catch(e){}
+   try{isAdmin=!!(await user.canEdit())}catch(e){}}
+ }catch(e){}
+ clearTimeout(timer);
+ online=!!db;setNet();
+ $('#hqTab').classList.toggle('hide',!isAdmin);
+ if(!db)return;
+ try{db.collection('board').onSnapshot(s=>{BOARD=s.docs.map(x=>x.data());if(view==='home')renderHome();if(view==='rank')renderRank()},()=>{})}catch(e){}
+ try{db.doc('config/main').onSnapshot(s=>{if(s.exists){cfg={...cfg,...s.data()};if(view==='home')renderHome();if(view==='me')renderMe()}},()=>{})}catch(e){}
+ try{
+  db.doc('techs/'+uid).onSnapshot(s=>{
+   if(s.exists){
+    const d=s.data();
+    if(d.profile&&!profile){profile=d.profile;ls.set('profile',profile);if(view==='reg')show('home')}
+   }else if(profile&&!s.metadata?.fromCache){saveTech()}
+  },()=>{});
+  db.collection('techs/'+uid+'/recs').orderBy('createdAt','desc').limit(80).onSnapshot(s=>{
+   const srv=s.docs.map(x=>toEntry(x.data()));
+   const prev=Object.fromEntries(recent.map(r=>[r.id,r.status]));
+   const queued=recent.filter(r=>r.status==='q'&&!srv.find(x=>x.id===r.id));
+   recent=[...queued,...srv];ls.set('recent',recent);
+   const paid=srv.find(r=>r.status==='ok'&&prev[r.id]&&prev[r.id]!=='ok');
+   if(paid)popSticker(5,`${paid.id} 보상 ${won(paid.reward)}원 확정!`);
+   if(view==='home')renderHome();
+  },()=>{});
+ }catch(e){}
+ flush();
+}
+async function flush(){
+ if(!db||!outbox.length)return;
+ const left=[];
+ for(const item of outbox){
+  try{await transmit(item,()=>{});}catch(e){left.push(item)}
+ }
+ outbox=left;ls.set('outbox',outbox);
+ if(view==='home')renderHome();
+ if(!left.length)toast('대기 중이던 기록을 모두 보냈어요');
+}
+
+const toEntry=r=>{const ok=r.status==='ok';return {id:r.id,at:r.createdAt,ref:(r.hub&&r.hub.ref)||r.ref,kg:ok?r.hub.kg:(r.weigh||{}).kg,device:(r.site||{}).device,reward:ok?r.reward:r.status==='rej'?0:(r.est||{}).reward,credit:ok?r.credit:r.status==='rej'?0:(r.est||{}).credit,status:r.status,note:(r.hub||{}).note||'',coupon:r.coupon?r.coupon.sentAt:0}};
+/* ---------- 홈 ---------- */
+function levelUp(from,T,total){
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="box lvup"><span class="bub" style="background:${T.c};color:${T.i===2||T.i===3||T.i===9?'#18212a':'#fff'}">레벨 업!</span><div class="c">${nz({eyes:'star',mouth:'open',arms:'up',fx:['sparkle'],tier:T.i})}</div><h3 style="font-size:28px;margin:6px 0">냉매언즈 ${esc(T.full)}</h3><div class="muted">${esc(from)} → <b>${esc(T.full)}</b></div><div class="muted" style="margin-top:4px">${T.next?`${esc(T.next)}까지 ${f1(T.to-total)}kg 더!`:''}</div><div class="navb"><button class="btn p" id="lv-ok">좋아요!</button></div></div>`;
+ document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==='lv-ok')m.remove()};
+}
+const ST={sent:['전송 완료','sent'],ok:['보상 확정','ok'],rej:['반려','rej'],q:['전송 대기','q']};
+function renderHome(){
+ if(!profile)return;
+ const now=new Date(),m=now.getFullYear()*12+now.getMonth();
+ const mine=recent.filter(r=>r.status!=='rej');
+ const month=mine.filter(r=>{const d=new Date(r.at);return d.getFullYear()*12+d.getMonth()===m});
+ const kg=month.reduce((a,r)=>a+(r.kg||0),0);
+ const total=mine.reduce((a,r)=>a+(r.kg||0),0);
+ $('#h-kg').textContent=f1(kg);
+ $('#h-won').textContent=won(month.reduce((a,r)=>a+(r.reward||0),0));
+ $('#h-co2').textContent=f2(month.reduce((a,r)=>a+(r.credit||0),0));
+ const T=tierOf(total);
+ const lv=$('#h-lv');lv.textContent='냉매언즈 · '+T.full;lv.style.background=T.c;lv.style.color=T.i===2||T.i===3||T.i===9?'#18212a':'#fff';
+ $('#h-hi').textContent=profile.name+' 기사님';
+ $('#h-next').textContent=T.next?`누적 ${f1(total)}kg · ${T.next}까지 ${f1(T.to-total)}kg`:`누적 ${f1(total)}kg · 최고 계급 챌린저!`;
+ $('#h-bar').style.width=(T.next?Math.min(100,(total-T.from)/(T.to-T.from)*100):100)+'%';
+ put('#homeNz',{eyes:total?'happy':'big',mouth:total?'grin':'open',arms:'wave',wave:true,tier:T.i});
+ const seen=ls.get('tierSeen',null);
+ if(seen!==T.full){ls.set('tierSeen',T.full);if(seen&&total>0)setTimeout(()=>levelUp(seen,T,total),400)}
+ put('#goNz',{eyes:'big',mouth:'grin',arms:'salute',fx:['bolt']});
+ renderEvt();renderRankCard();
+ put('#tipNz',{eyes:'o',mouth:'smile',arms:'hip',fx:['snow']});
+ $('#h-outbox').classList.toggle('hide',!outbox.length);$('#h-qn').textContent=outbox.length;
+ $('#h-list').innerHTML=recent.length?recent.slice(0,20).map(r=>{const s=ST[r.status]||ST.sent;return `<div class="rec"><div class="tg">${esc(r.ref)}</div><div class="tx"><b>${f1(r.kg)}kg · ${esc(r.device||'')}</b><span>${dt(r.at)} · ${esc(r.id)}${r.status==='rej'&&r.note?' · '+esc(r.note):''}</span></div><div style="text-align:right"><span class="st ${s[1]}">${s[0]}</span><div class="muted" style="font-size:12px;margin-top:4px">${r.status==='ok'?'':'예상 '}${won(r.reward)}원</div></div></div>`}).join(''):`<div class="muted" style="padding:8px 0">아직 기록이 없어요. 첫 회수를 기록해 보세요!</div>`;
+ const mx=REF['R-404A'].gwp;
+ $('#h-prio').innerHTML=Object.entries(REF).filter(([,v])=>v.gwp).map(([k,v])=>`<div><span>${k}</span><i style="width:${v.gwp/mx*100}%"></i><span>${f2(credit(1,k))}</span></div>`).join('');
+}
+$('#h-start').onclick=()=>show('rec');
+$('#h-resend').onclick=()=>{if(!db){toast('아직 서버에 연결되지 않았어요');return}flush()};
+
+/* ---------- 회수 기록 ---------- */
+const R={step:0,d:{},ph:{}};
+const STEPS=['현장','명판','용기 QR','계량','전송'];
+function startRec(){
+ if(R.step>=5||!R.d.started){
+  const draft=ls.get('draft',null);
+  R.step=0;R.ph={};R.d=draft||{started:Date.now(),route:'',device:'',rt:'',svc:'',state:''};
+  R.d.started=R.d.started||Date.now();
+ }
+ renderStep();
+}
+function saveDraft(){ls.set('draft',R.d)}
+function head(t,sub,o){return `<div class="shead"><div class="c">${nz(o)}</div><div><h3>${t}</h3><div class="muted">${sub}</div></div></div>`}
+function renderStep(){
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<div class="${i<=R.step?'on':''}">${s}</div>`).join('');
+ $('#steps').classList.toggle('hide',R.step>=5);
+ const b=$('#recBody'),d=R.d;
+ if(R.step===0){
+  b.innerHTML=head('어디서 회수하나요?','크레딧 인증의 출처 기록입니다',{eyes:'big',mouth:'smile',arms:'salute'})+`<div class="card">
+   <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">회수 경로 <i style="color:var(--red);font-style:normal">*</i></span><div class="chips" id="s-route">${ROUTES.map(t=>`<button type="button" class="chip" aria-pressed="${d.route===t}">${t}</button>`).join('')}</div></div>
+   <label class="f"><span>현장 주소 <i>*</i></span><input type="text" id="s-addr" value="${esc(d.addr)}" placeholder="도로명 주소"></label>
+   <label class="f"><span>현장 상호</span><input type="text" id="s-shop" value="${esc(d.shop)}" placeholder="예: ○○마트 정육코너"></label>
+   <label class="f"><span>기기 종류 <i>*</i></span><select id="s-device"><option value="">선택</option>${DEVICES.map(x=>`<option ${d.device===x?'selected':''}>${x}</option>`).join('')}</select><small>가정용 폐가전은 대상이 아닙니다</small></label>
+   <div class="row"><label class="f"><span>제조사</span><input type="text" id="s-maker" value="${esc(d.maker)}"></label><label class="f"><span>모델명</span><input type="text" id="s-model" value="${esc(d.model)}"></label></div>
+   <div class="row"><label class="f"><span>냉동능력(RT) <i>*</i></span><input type="number" id="s-rt" inputmode="decimal" step="0.1" min="0" value="${esc(d.rt)}"></label><label class="f"><span>설치연도</span><input type="number" id="s-year" inputmode="numeric" value="${esc(d.year)}" placeholder="예: 2012"></label></div>
+   <div id="s-rtw"></div>
+   <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">기기 상태 <i style="color:var(--red);font-style:normal">*</i></span><div class="chips" id="s-state">${['수리 중','철거·폐기'].map(t=>`<button type="button" class="chip" aria-pressed="${d.state===t}">${t}</button>`).join('')}</div></div>
+   <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">제조사 서비스센터 수리 건인가요? <i style="color:var(--red);font-style:normal">*</i></span><div class="chips" id="s-svc">${['아니오','예'].map(t=>`<button type="button" class="chip" aria-pressed="${d.svc===t}">${t}</button>`).join('')}</div></div>
+   <div id="s-svcw"></div>
+   <div class="row"><label class="f"><span>기기 소유자</span><input type="text" id="s-own" value="${esc(d.owner)}" placeholder="성명 또는 상호"></label><label class="f"><span>소유자 연락처</span><input type="tel" id="s-ownp" value="${esc(d.ownerPhone)}" inputmode="tel"></label></div>
+   <label class="chk"><input type="checkbox" id="s-notice" ${d.notice?'checked':''}><span>소유자에게 냉매 회수·분해 사실을 알렸습니다</span></label>
+  </div><div class="navb"><button class="btn" id="b-cancel">취소</button><button class="btn p" id="b-next">다음</button></div>`;
+  const one=(el,key)=>{el.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;d[key]=c.textContent;for(const x of el.children)x.setAttribute('aria-pressed',x===c);check0()}};
+  one($('#s-route'),'route');one($('#s-state'),'state');one($('#s-svc'),'svc');
+  const map={addr:'#s-addr',shop:'#s-shop',device:'#s-device',maker:'#s-maker',model:'#s-model',rt:'#s-rt',year:'#s-year',owner:'#s-own',ownerPhone:'#s-ownp'};
+  for(const [k,s] of Object.entries(map))$(s).addEventListener('input',e=>{d[k]=e.target.value;check0()});
+  $('#s-notice').onchange=e=>{d.notice=e.target.checked};
+  $('#b-cancel').onclick=()=>{ls.set('draft',null);R.d={};show('home')};
+  $('#b-next').onclick=()=>{if(check0(true)){R.step=1;saveDraft();renderStep()}};
+  check0();
+ }
+ if(R.step===1){
+  b.innerHTML=head('명판을 찍어주세요','냉매 종류와 충전량이 보이게',{eyes:'big',mouth:'o',arms:'up'})+`<div class="card">
+   ${shot('plate')}
+   <div style="height:12px"></div>
+   ${shot('unit')}
+   <div style="height:14px"></div>
+   <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">명판의 냉매 종류 <i style="color:var(--red);font-style:normal">*</i></span><div class="chips" id="p-ref">${Object.keys(REF).map(t=>`<button type="button" class="chip" aria-pressed="${d.ref===t}">${t}</button>`).join('')}</div></div>
+   <label class="f"><span>명판 충전량(kg)</span><input type="number" id="p-charge" inputmode="decimal" step="0.01" value="${esc(d.charge)}"></label>
+  </div><div class="navb"><button class="btn" id="b-prev">이전</button><button class="btn p" id="b-next">다음</button></div>`;
+  bindShot('plate');bindShot('unit');
+  $('#p-ref').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;d.ref=c.textContent;for(const x of $('#p-ref').children)x.setAttribute('aria-pressed',x===c)};
+  $('#p-charge').oninput=e=>{d.charge=e.target.value};
+  $('#b-prev').onclick=()=>{R.step=0;renderStep()};
+  $('#b-next').onclick=()=>{if(!R.ph.plate)return toast('명판 사진을 찍어주세요');if(!d.ref)return toast('냉매 종류를 골라주세요');R.step=2;saveDraft();renderStep()};
+ }
+ if(R.step===2){
+  b.innerHTML=head('용기 QR 인증','회수용기에 붙은 QR을 찍으면 자동으로 읽어요',{eyes:'big',mouth:'grin',arms:'wave'})+`<div class="card">
+   <label class="qrbox"><input type="file" accept="image/*" capture="environment" id="q-file" aria-label="용기 QR 촬영"><div class="frame"></div><b style="font-size:18px" id="q-msg">눌러서 QR 촬영</b><span style="font-size:13px;opacity:.8">QR이 화면 가운데 오게 가까이 찍어주세요</span></label>
+   <div id="q-res"></div>
+   <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;min-height:44px;display:flex;align-items:center">QR이 안 읽히면 직접 입력</summary>
+    <div class="row" style="margin-top:6px"><input type="text" id="q-manual" placeholder="NZ-R410A-0001" style="text-transform:uppercase"><button class="btn" id="q-apply" style="flex:none">확인</button></div>
+    <small class="muted">용기 라벨 QR 아래 적힌 번호. 직접 입력한 건은 거점에서 용기 번호를 한 번 더 확인합니다.</small>
+   </details>
+   <details style="margin-top:4px"><summary class="muted" style="cursor:pointer;min-height:44px;display:flex;align-items:center">시연용 용기 QR 보기</summary>
+    <div style="max-width:200px;margin:8px auto;background:#fff;padding:10px;border-radius:12px" id="q-demo"></div>
+    <div class="muted" style="text-align:center">다른 휴대폰으로 이 QR을 찍어 보세요</div>
+   </details>
+  </div><div class="navb"><button class="btn" id="b-prev">이전</button><button class="btn p" id="b-next">다음</button></div>`;
+  const demo=`NAENGZERO:CYL:${refCode(d.ref||'R-410A')}-0001:T12.4`;
+  $('#q-demo').innerHTML=qrSvg(demo);
+  if(d.cyl)showCyl();
+  $('#q-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#q-msg').textContent='판독 중…';const txt=await decodeQR(f);e.target.value='';
+   if(!txt){$('#q-msg').textContent='다시 찍어주세요';toast('QR을 찾지 못했어요. 더 가까이, 밝게 찍어주세요');return}
+   applyCyl(txt,'qr')};
+  $('#q-apply').onclick=()=>applyCyl($('#q-manual').value,'manual');
+  $('#b-prev').onclick=()=>{R.step=1;renderStep()};
+  $('#b-next').onclick=()=>{if(!d.cyl)return toast('용기 QR을 인증해 주세요');if(d.cyl.ref!==d.ref&&!d.cylOk)return toast('냉매 종류와 용기가 달라요');R.step=3;saveDraft();renderStep()};
+ }
+ if(R.step===3){
+  if(d.before==null&&d.cyl&&d.cyl.tare)d.before=d.cyl.tare;
+  if(!d.end)d.end=localInput(new Date());
+  if(!d.start)d.start=localInput(new Date(d.started));
+  b.innerHTML=head('무게를 재요','회수 전후 용기 무게로 회수량을 계산해요',{eyes:'o',mouth:'smile',arms:'hip',fx:['snow']})+`<div class="card">
+   <div class="row"><label class="f"><span>회수 전 용기(kg) <i>*</i></span><input type="number" id="w-b" inputmode="decimal" step="0.01" value="${esc(d.before)}"><small>QR의 빈 용기 무게가 들어가 있어요</small></label>
+   <label class="f"><span>회수 후 용기(kg) <i>*</i></span><input type="number" id="w-a" inputmode="decimal" step="0.01" value="${esc(d.after)}"></label></div>
+   <div class="kgbig"><div style="font-weight:700;font-size:14px">회수량</div><b id="w-kg">0.00</b><b style="font-size:24px"> kg</b></div>
+   <div id="w-warn"></div>
+   ${shot('scale')}
+   <div style="height:12px"></div>
+   <div class="row"><label class="f"><span>회수 시작</span><input type="datetime-local" id="w-s" value="${esc(d.start)}"></label><label class="f"><span>회수 종료</span><input type="datetime-local" id="w-e" value="${esc(d.end)}"></label></div>
+  </div><div class="navb"><button class="btn" id="b-prev">이전</button><button class="btn p" id="b-next">다음</button></div>`;
+  bindShot('scale');
+  const calc=()=>{d.before=$('#w-b').value;d.after=$('#w-a').value;const k=Math.max(0,(+d.after||0)-(+d.before||0));d.kg=Math.round(k*100)/100;$('#w-kg').textContent=d.kg.toFixed(2);
+   let w='';if(d.after&&+d.after<=+d.before)w='회수 후 무게가 회수 전보다 커야 해요';else if(d.charge&&d.kg>(+d.charge)*1.1)w=`명판 충전량(${d.charge}kg)보다 많아요. 숫자를 다시 확인해 주세요`;
+   $('#w-warn').innerHTML=w?`<div class="warn">${esc(w)}</div>`:'';return !w&&d.kg>0};
+  $('#w-b').oninput=calc;$('#w-a').oninput=calc;$('#w-s').oninput=e=>d.start=e.target.value;$('#w-e').oninput=e=>d.end=e.target.value;calc();
+  $('#b-prev').onclick=()=>{R.step=2;renderStep()};
+  $('#b-next').onclick=()=>{if(!calc())return toast('무게를 확인해 주세요');if(!R.ph.scale)return toast('저울 사진을 찍어주세요');R.step=4;saveDraft();renderStep()};
+ }
+ if(R.step===4){
+  const cr=credit(d.kg,d.ref),rw=reward(d.kg);
+  b.innerHTML=head('확인하고 보내요','보내면 냉제로 서버에 바로 접수돼요',{eyes:'happy',mouth:'grin',arms:'up',fx:['sparkle']})+`<div class="card">
+   <div class="est"><div><b>${won(rw)}원</b><span>예상 보상 (거점 재계량 후 확정)</span></div><div><b>${d.ref==='혼합·미상'?'검사 후':f2(cr)+' t'}</b><span>예상 감축량(tCO₂e)</span></div></div>
+   <table class="sum"><tbody>
+    <tr><td>회수 경로</td><td>${esc(d.route)} · ${esc(d.state)}</td></tr>
+    <tr><td>현장</td><td>${esc(d.addr)}${d.shop?' ('+esc(d.shop)+')':''}</td></tr>
+    <tr><td>기기</td><td>${esc(d.device)} · ${esc(d.rt)}RT${d.maker?' · '+esc(d.maker):''}${d.model?' '+esc(d.model):''}</td></tr>
+    <tr><td>냉매</td><td>${esc(d.ref)}${d.charge?' · 명판 '+esc(d.charge)+'kg':''}</td></tr>
+    <tr><td>용기</td><td>${esc(d.cyl.id)} ${d.cyl.via==='qr'?'<span class="st ok">QR 인증</span>':'<span class="st q">직접 입력</span>'}</td></tr>
+    <tr><td>계량</td><td><b>${d.kg.toFixed(2)}kg</b> (${esc(d.before)} → ${esc(d.after)}kg)</td></tr>
+    <tr><td>시간</td><td>${esc(d.start.replace('T',' '))} ~ ${esc(d.end.replace('T',' '))}</td></tr>
+    <tr><td>사진</td><td>${['plate','unit','scale'].filter(k=>R.ph[k]).map(k=>({plate:'명판',unit:'기기',scale:'저울'})[k]).join(' · ')}</td></tr>
+   </tbody></table>
+   <label class="chk" style="margin-top:14px"><input type="checkbox" id="c-true"><span>이 기기에서 직접 회수한 냉매이며, 신품이나 다른 냉매를 섞지 않았습니다.</span></label>
+  </div><div class="navb"><button class="btn" id="b-prev">이전</button><button class="btn y" id="b-send">냉제로로 전송</button></div>`;
+  $('#b-prev').onclick=()=>{R.step=3;renderStep()};
+  $('#b-send').onclick=()=>{if(!$('#c-true').checked)return toast('확인란에 체크해 주세요');send()};
+ }
+}
+function check0(strict){
+ const d=R.d,rt=+d.rt;
+ const rtw=$('#s-rtw'),svw=$('#s-svcw');
+ if(rtw)rtw.innerHTML=d.rt!==''&&d.rt!=null&&rt>=20?`<div class="warn">20RT 이상은 법적 회수 의무 대상(냉매정보관리시스템)이라 크레딧이 인정되지 않아 접수할 수 없어요.</div>`:'';
+ if(svw)svw.innerHTML=d.svc==='예'?`<div class="warn">제조사 서비스망 수리분은 냉제로 접수 대상이 아니에요.</div>`:'';
+ if(!strict)return true;
+ const miss=[];
+ if(!d.route)miss.push('회수 경로');if(!d.addr)miss.push('현장 주소');if(!d.device)miss.push('기기 종류');if(d.rt===''||d.rt==null)miss.push('냉동능력');if(!d.state)miss.push('기기 상태');if(!d.svc)miss.push('서비스센터 여부');
+ if(miss.length){toast(miss.join(', ')+' 입력이 필요해요');return false}
+ if(rt>=20||d.svc==='예'){toast('접수 대상이 아닌 기기예요');return false}
+ return true;
+}
+
+/* 사진 */
+const SHOTS={plate:['명판 사진','냉매 종류·충전량 글자가 읽혀야 해요',true],unit:['기기 전체 사진','설치 상태가 보이게 (선택)',false],scale:['저울 사진','용기가 올라간 저울 숫자가 보이게',true]};
+function shot(k){const [t,sub,req]=SHOTS[k];return `<label class="shot" id="sh-${k}"><input type="file" accept="image/*" capture="environment" aria-label="${t} 촬영">${R.ph[k]?`<img src="${R.ph[k].url}" alt="${t}">`:`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`}<b>${t}${req?' <span style="color:var(--red)">*</span>':''}</b><span class="muted">${R.ph[k]?'다시 찍으려면 누르세요':sub}</span></label>`}
+function bindShot(k){
+ const el=$('#sh-'+k);el.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const blob=await shrink(f,1400);R.ph[k]={blob,url:URL.createObjectURL(blob),at:Date.now()};el.outerHTML=shot(k);bindShot(k)}catch(err){toast('사진을 불러오지 못했어요')}};
+}
+async function loadImg(file){
+ try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
+ return await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+}
+async function shrink(file,max){
+ const im=await loadImg(file);const w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
+}
+
+/* QR */
+const refCode=r=>r==='혼합·미상'?'MIX':r.replace(/[^A-Z0-9]/gi,'').toUpperCase();
+const codeRef=c=>Object.keys(REF).find(r=>refCode(r)===c)||(c==='MIX'?'혼합·미상':null);
+function qrSvg(t){if(!window.qrcode)return '<div class="muted">QR 라이브러리를 불러오는 중</div>';const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+async function decodeQR(file){
+ if(!window.jsQR){toast('QR 판독기를 불러오는 중이에요. 잠시 후 다시 찍어주세요');return null}
+ const im=await loadImg(file);
+ for(const max of [1200,800,1600,500]){
+  const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
+  const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});
+  if(r&&r.data)return r.data;
+ }
+ return null;
+}
+function parseCyl(t){
+ t=String(t||'').trim().toUpperCase();
+ let m=t.match(/^NAENGZERO:CYL:([A-Z0-9]+)-(\d{3,5})(?::T([\d.]+))?$/);
+ if(m)return {id:`NZ-${m[1]}-${m[2]}`,ref:codeRef(m[1]),tare:m[3]?+m[3]:null};
+ m=t.match(/^NZ-([A-Z0-9]+)-(\d{3,5})$/);
+ if(m)return {id:t,ref:codeRef(m[1]),tare:null};
+ return null;
+}
+function applyCyl(txt,via){
+ const c=parseCyl(txt);
+ if(!c||!c.ref){toast('냉제로 용기 QR이 아니에요');$('#q-msg')&&($('#q-msg').textContent='다시 찍어주세요');return}
+ R.d.cyl={...c,via,raw:String(txt),at:Date.now()};R.d.cylOk=false;
+ if(R.d.cyl.tare!=null)R.d.before=R.d.cyl.tare;
+ $('#q-msg').textContent='인증 완료';showCyl();saveDraft();
+}
+function showCyl(){
+ const c=R.d.cyl,same=c.ref===R.d.ref;
+ $('#q-res').innerHTML=`<div class="qrres"><div class="ic">✓</div><div style="flex:1"><b>${esc(c.id)}</b><div class="muted">${esc(c.ref)} 전용 용기${c.tare!=null?' · 빈 용기 '+c.tare+'kg':''} · ${c.via==='qr'?'QR 인증':'직접 입력'}</div></div></div>`+
+ (same?'':`<div class="warn">명판 냉매(${esc(R.d.ref)})와 용기 냉매(${esc(c.ref)})가 달라요. 냉매는 종류별 용기에 회수해야 해요.</div><label class="chk"><input type="checkbox" id="q-ok"><span>용기를 확인했고 이 용기에 회수합니다 (거점에서 성분검사)</span></label>`);
+ const ok=$('#q-ok');if(ok)ok.onchange=e=>{R.d.cylOk=e.target.checked};
+}
+
+/* 전송 */
+async function sha(o){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(o)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}catch(e){return ''}}
+const blobURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+async function send(){
+ const d=R.d,now=new Date();
+ const id=`NZ-${ymd(now)}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+ const rec={id,uid,createdAt:Date.now(),status:'sent',
+  tech:{name:profile.name,phone:profile.phone,company:profile.company,biz:profile.biz||'',regNo:profile.regNo||'',area:profile.area},
+  site:{route:d.route,addr:d.addr,shop:d.shop||'',device:d.device,maker:d.maker||'',model:d.model||'',rt:+d.rt,year:d.year||'',state:d.state,svc:d.svc,owner:d.owner||'',ownerPhone:d.ownerPhone||'',notice:!!d.notice},
+  ref:d.ref,charge:d.charge?+d.charge:null,
+  cyl:{id:d.cyl.id,ref:d.cyl.ref,tare:d.cyl.tare,via:d.cyl.via,raw:d.cyl.raw,mismatch:d.cyl.ref!==d.ref},
+  weigh:{before:+d.before,after:+d.after,kg:d.kg,start:d.start,end:d.end},
+  est:{credit:credit(d.kg,d.ref),reward:reward(d.kg),unit:cfg.unit,rate:cfg.rate},
+  photos:{},geo:null,device:navigator.userAgent.slice(0,120)};
+ rec.hash=await sha({...rec,photos:undefined});
+ const item={rec,ph:{}};
+ for(const k of Object.keys(R.ph))item.ph[k]=R.ph[k].blob;
+ R.step=5;$('#steps').classList.add('hide');
+ $('#recBody').innerHTML=`<div class="sending"><div class="c">${nz({eyes:'big',mouth:'grin',arms:'hug',fx:['bolt']})}</div><h3 style="font-size:24px">냉제로로 보내는 중</h3><div class="prog"><i id="pg"></i></div><div class="muted" id="pgt">준비 중</div></div>`;
+ const prog=(p,t)=>{const a=$('#pg'),b=$('#pgt');if(a)a.style.width=p+'%';if(b)b.textContent=t};
+ let ok=false;
+ try{try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{rec.geo={lat:p.coords.latitude,lng:p.coords.longitude}},()=>{},{timeout:1500})}catch(e){}
+  if(DEMO){for(const [p,t] of [[20,'사진 올리는 중 1/3'],[45,'사진 올리는 중 2/3'],[68,'사진 올리는 중 3/3'],[88,'회수 기록 보내는 중'],[100,'완료']]){prog(p,t);await new Promise(r=>setTimeout(r,420))}ok=true;window.__nzLast=id;setTimeout(()=>demoConfirm(id),20000)}
+  else{if(!db)throw new Error('offline');
+  await transmit(item,prog);ok=true;}
+ }catch(e){
+  const ph={};for(const k in item.ph){try{ph[k]=await blobURL(item.ph[k])}catch(_){}}
+  outbox.push({rec,phd:ph});if(!ls.set('outbox',outbox)){outbox[outbox.length-1].phd={};ls.set('outbox',outbox)}
+ }
+ const entry={id,at:rec.createdAt,ref:rec.ref,kg:rec.weigh.kg,device:rec.site.device,reward:rec.est.reward,credit:rec.est.credit,status:ok?'sent':'q'};
+ recent=[entry,...recent.filter(r=>r.id!==id)].slice(0,80);ls.set('recent',recent);
+ if(ok)await saveTech();
+ ls.set('draft',null);
+ const s=STICKERS[0];
+ $('#recBody').innerHTML=`<div class="sending done"><span class="bub">${ok?s.t:'저장 완료!'}</span><div class="c">${nz(ok?s.o:{eyes:'o',mouth:'smile',arms:'salute'})}</div>
+  <h3>${ok?'전송 완료!':'전송 대기 중'}</h3>
+  <div class="muted">${ok?'거점에서 재계량·성분검사 후 보상이 확정돼요':'연결되면 자동으로 보내요. 휴대폰에 안전하게 저장했어요'}</div>
+  <div class="rid">${esc(id)}</div>
+  ${cfg.couponOn&&recent.length===1?`<div class="evcard" style="width:100%;text-align:left"><div class="c">${nz({eyes:'star',mouth:'open',arms:'up',fx:['gift']})}</div><div><b>첫 회수 이벤트 응모 완료!</b><span>거점 확인을 통과하면 등록한 휴대폰으로 배달의민족 ${esc(cfg.couponItem)} 쿠폰을 보내드려요</span></div></div>`:''}
+  <div class="est" style="width:100%"><div><b>${won(rec.est.reward)}원</b><span>예상 보상</span></div><div><b>${f1(rec.weigh.kg)}kg</b><span>${esc(rec.ref)} 회수</span></div></div>
+  <div class="navb" style="width:100%"><button class="btn" id="d-home">홈으로</button><button class="btn p" id="d-again">한 건 더 기록</button></div></div>`;
+ $('#d-home').onclick=()=>{R.d={};show('home')};
+ $('#d-again').onclick=()=>{R.d={};R.step=0;startRec()};
+}
+async function transmit(item,prog){
+ const rec=item.rec;
+ const ph=item.ph||{};
+ if(item.phd)for(const k in item.phd){const r=await fetch(item.phd[k]);ph[k]=await r.blob()}
+ const keys=Object.keys(ph);let i=0;
+ for(const k of keys){
+  prog(10+i/keys.length*60,`사진 올리는 중 ${i+1}/${keys.length}`);
+  if(assets&&!rec.photos[k]){try{const a=await assets.upload(ph[k]);rec.photos[k]=a.id}catch(e){rec.photos[k]=null}}
+  i++;
+ }
+ prog(80,'회수 기록 보내는 중');
+ await saveTech();
+ await db.doc('techs/'+rec.uid+'/recs/'+rec.id).set(rec);
+ prog(100,'완료');
+ const r=recent.find(x=>x.id===rec.id);if(r){r.status='sent';ls.set('recent',recent)}
+}
+
+/* ---------- 이모티콘 ---------- */
+function renderEmo(){
+ put('#emoNz',{eyes:'wink',mouth:'grin',arms:'wave',wave:true,fx:['heart']});
+ $('#stk').innerHTML=STICKERS.map((s,i)=>`<button data-i="${i}"><div class="c">${nz(s.o)}</div><span>${s.t}</span></button>`).join('');
+ $('#stk').onclick=e=>{const b=e.target.closest('button');if(b)popSticker(+b.dataset.i)};
+}
+function popSticker(i,msg){
+ const s=STICKERS[i];const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="box"><span class="bub">${s.t}</span><div class="c">${nz(s.o)}</div>${msg?`<p style="font-weight:700">${esc(msg)}</p>`:''}<div class="navb">${dl?'<button class="btn y" id="m-save">이미지 저장</button>':''}<button class="btn" id="m-close">닫기</button></div></div>`;
+ document.body.appendChild(m);
+ m.onclick=e=>{if(e.target===m)m.remove()};
+ m.querySelector('#m-close').onclick=()=>m.remove();
+ const sv=m.querySelector('#m-save');if(sv)sv.onclick=()=>saveSticker(s);
+}
+async function saveSticker(s){
+ try{
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  const svg=nz(s.o).replace('<svg ','<svg width="400" height="411" ');
+  const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  x.drawImage(im,56,96,400,411);
+  x.font='44px Jua, sans-serif';const w=x.measureText(s.t).width+44;
+  x.fillStyle='#fff';x.strokeStyle='#18212a';x.lineWidth=6;x.beginPath();x.roundRect((512-w)/2,14,w,70,22);x.fill();x.stroke();
+  x.fillStyle='#18212a';x.textAlign='center';x.textBaseline='middle';x.fillText(s.t,256,51);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+  await dl.save({filename:`냉제로_${s.t.replace(/[^\w가-힣]/g,'')}.png`,data:blob});
+ }catch(e){toast('저장하지 못했어요')}
+}
+
+/* ---------- 내 정보 ---------- */
+function renderMe(){
+ const p=profile||{};
+ $('#meCard').innerHTML=`<div class="tip"><div class="c" style="width:72px">${nz({eyes:'happy',mouth:'smile',arms:'wave'})}</div><div><h3 style="font-size:22px">${esc(p.name)} 기사님</h3><div class="muted">${esc(p.company)} · ${esc(p.area)}</div></div></div>
+ <table class="sum" style="margin-top:10px"><tbody><tr><td>휴대폰</td><td>${esc(p.phone)}</td></tr><tr><td>사업자번호</td><td>${esc(p.biz||'-')}</td></tr><tr><td>냉매회수업 등록</td><td>${esc(p.regNo||'미등록')}</td></tr><tr><td>주 현장</td><td>${esc((p.routes||[]).join(', ')||'-')}</td></tr><tr><td>장비</td><td>${esc((p.equip||[]).join(', ')||'-')}</td></tr><tr><td>연결 상태</td><td>${online?'서버 연결됨':'오프라인 (휴대폰에 저장 후 전송)'}</td></tr></tbody></table>
+ <button class="btn w" style="margin-top:12px" id="me-edit">정보 수정</button>`;
+ $('#me-edit').onclick=()=>{renderReg();show('reg')};
+ const tot=recent.filter(r=>r.status!=='rej').reduce((a,r)=>a+(r.kg||0),0),T=tierOf(tot);
+ $('#meTier').innerHTML=`<div class="tip"><div class="c" style="width:96px">${nz({eyes:'happy',mouth:'grin',arms:'hip',tier:T.i})}</div><div><h3 style="font-size:22px">내 냉매언즈 · ${esc(T.full)}</h3><div class="muted">누적 회수량이 늘면 계급이 올라가요. 아이언~다이아몬드는 IV→I 네 단계</div></div></div>
+ <div class="ladder">${TIERS.map((t,i)=>`<div class="${i===T.i?'on':''}"><i style="background:${t.c}"></i><b>${t.n}</b><span>${t.k.toLocaleString('ko-KR')}kg~</span></div>`).reverse().join('')}</div>`;
+ $('#meRule').innerHTML=`보상 = 회수량(kg) × 유통가 ${won(cfg.unit)}원 × ${Math.round(cfg.rate*100)}% = <b>kg당 ${won(cfg.unit*cfg.rate)}원</b>. 현장 기록과 거점 재계량 중 적은 무게로 확정하고, 성분검사를 통과한 건에 지급합니다.`;
+}
+
+/* ---------- 본부 ---------- */
+let HQ={tab:'sent',recs:[],techs:[],sub:null,open:null,by:{},subs:{}};
+function renderHQ(){
+ $('#atabs').innerHTML=[['sent','검토 대기'],['ok','보상 확정'],['rej','반려'],['cp','쿠폰 발송'],['techs','등록 기사'],['qr','용기 QR'],['set','보상 기준']].map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${HQ.tab===k}">${t}</button>`).join('');
+ $('#atabs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;HQ.tab=b.dataset.k;HQ.open=null;renderHQ()};
+ if(!db){$('#hqBody').innerHTML='<div class="card muted">서버에 연결되면 기사들이 보낸 기록이 여기에 들어와요.</div>';return}
+ if(!HQ.sub){
+  $('#hqBody').innerHTML='<div class="card muted">불러오는 중…</div>';
+  try{HQ.sub=db.collection('techs').onSnapshot(s=>{
+    HQ.techs=s.docs.map(x=>x.data());
+    for(const t of HQ.techs){const u=t.uid;if(!u||HQ.subs[u])continue;
+     HQ.subs[u]=db.collection('techs/'+u+'/recs').orderBy('createdAt','desc').limit(300).onSnapshot(q=>{HQ.by[u]=q.docs.map(x=>x.data());HQ.recs=Object.values(HQ.by).flat().sort((a,b)=>b.createdAt-a.createdAt);syncBoard();if(view==='hq'&&!(HQ.open&&document.activeElement&&document.activeElement.closest('#hqBody')))drawHQ()},()=>{})}
+    if(view==='hq')drawHQ()},e=>{$('#hqBody').innerHTML='<div class="card warn">기록을 읽을 권한이 없어요</div>'});}catch(e){}
+ }
+ drawHQ();
+}
+function drawHQ(){
+ const b=$('#hqBody'),T=HQ.tab;
+ if(T==='qr')return drawQR();
+ if(T==='set')return drawSet();
+ if(T==='cp')return drawCoupon();
+ if(T==='techs'){b.innerHTML=`<div class="card">${HQ.techs.length?HQ.techs.map(t=>{const p=t.profile||{};const tr=HQ.recs.filter(r=>r.uid===t.uid);const kg=tr.filter(r=>r.status!=='rej').reduce((a,r)=>a+(r.status==='ok'?r.hub.kg:(r.weigh?.kg||0)),0);return `<div class="ar"><div><b>${esc(p.name)} · ${esc(p.company)}</b><br><span>${esc(p.phone)} · ${esc(p.area)} · ${esc(p.regNo||'회수업 미등록')}</span></div><div style="text-align:right"><b>${f1(kg)}kg</b><br><span>${tr.length}건</span></div></div>`}).join(''):'<div class="muted">등록한 기사가 아직 없어요</div>'}</div>`;return}
+ if(HQ.open)return drawRec(HQ.open);
+ const all=HQ.recs,list=all.filter(r=>r.status===T);
+ const okk=all.filter(r=>r.status==='ok');
+ b.innerHTML=`<div class="astat"><div><b>${all.filter(r=>r.status==='sent').length}건</b><span>검토 대기</span></div><div><b>${f1(okk.reduce((a,r)=>a+(r.hub?.kg||0),0))}kg</b><span>확정 회수량</span></div><div><b>${f1(okk.reduce((a,r)=>a+(r.credit||0),0))}t</b><span>확정 감축량</span></div></div>
+ <div class="card">${list.length?list.map(r=>`<div class="ar" data-id="${esc(r.id)}"><div><b>${esc(r.ref)} ${f1(r.weigh?.kg)}kg · ${esc(r.tech?.name)}</b><br><span>${dt(r.createdAt)} · ${esc(r.site?.route)} · ${esc(r.site?.addr)}</span></div><div style="text-align:right">${r.cyl?.via==='qr'?'<span class="st ok">QR</span>':'<span class="st q">수기</span>'}${r.cyl?.mismatch?' <span class="st rej">용기 불일치</span>':''}<br><span>${esc(r.id)}</span></div></div>`).join(''):'<div class="muted">해당 기록이 없어요</div>'}</div>`;
+ b.onclick=e=>{const r=e.target.closest('.ar[data-id]');if(r){HQ.open=r.dataset.id;drawHQ()}};
+}
+function drawRec(id){
+ const r=HQ.recs.find(x=>x.id===id);const b=$('#hqBody');if(!r){HQ.open=null;return drawHQ()}
+ const img=(k,t)=>r.photos&&r.photos[k]?`<img src="/_blob/${encodeURIComponent(r.photos[k])}" alt="${t}">`:`<div>${t}<br>없음</div>`;
+ const s=r.site||{},w=r.weigh||{};
+ b.onclick=null;
+ b.innerHTML=`<button class="btn" id="hq-back" style="margin-bottom:10px">← 목록</button><div class="card">
+  <div class="row"><div><h3 style="font-size:22px">${esc(r.id)}</h3><div class="muted">${dt(r.createdAt)} 접수 · 기록 지문 ${esc(r.hash||'-')}</div></div><span class="st ${(ST[r.status]||ST.sent)[1]}" style="flex:none">${(ST[r.status]||ST.sent)[0]}</span></div>
+  <div class="photos">${img('plate','명판')}${img('unit','기기')}${img('scale','저울')}</div>
+  <table class="sum"><tbody>
+   <tr><td>기사</td><td>${esc(r.tech?.name)} · ${esc(r.tech?.company)} · ${esc(r.tech?.phone)}</td></tr>
+   <tr><td>경로</td><td>${esc(s.route)} · ${esc(s.state)} · 서비스센터 ${esc(s.svc)}</td></tr>
+   <tr><td>현장</td><td>${esc(s.addr)} ${esc(s.shop)}</td></tr>
+   <tr><td>기기</td><td>${esc(s.device)} · ${esc(s.rt)}RT · ${esc(s.maker)} ${esc(s.model)} ${esc(s.year)}</td></tr>
+   <tr><td>소유자</td><td>${esc(s.owner||'-')} ${esc(s.ownerPhone)} · 고지 ${s.notice?'함':'안 함'}</td></tr>
+   <tr><td>냉매</td><td>${esc(r.ref)} · 명판 ${esc(r.charge??'-')}kg</td></tr>
+   <tr><td>용기</td><td>${esc(r.cyl?.id)} (${esc(r.cyl?.ref)}) · ${r.cyl?.via==='qr'?'QR 인증':'직접 입력'}${r.cyl?.mismatch?' · 종류 불일치':''}</td></tr>
+   <tr><td>현장 계량</td><td><b>${esc(w.kg)}kg</b> (${esc(w.before)}→${esc(w.after)}) · ${esc((w.start||'').replace('T',' '))}~${esc((w.end||'').slice(11))}</td></tr>
+   <tr><td>위치</td><td>${r.geo?esc(r.geo.lat.toFixed(5)+', '+r.geo.lng.toFixed(5)):'주소로 대체'}</td></tr>
+  </tbody></table></div>
+  ${r.status==='sent'?`<div class="card"><h3 style="font-size:20px;margin-bottom:10px">거점 확인</h3>
+   <label class="f"><span>거점 재계량(kg)</span><input type="number" id="h-kgv" step="0.01" inputmode="decimal" value="${esc(w.kg)}"></label>
+   <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">성분검사</span><div class="chips" id="h-test">${['적합','혼합(분해 가능)','부적합'].map((t,i)=>`<button type="button" class="chip" aria-pressed="${i===0}">${t}</button>`).join('')}</div></div>
+   <label class="f"><span>성분검사 결과 냉매</span><select id="h-ref">${Object.keys(REF).map(k=>`<option ${k===r.ref?'selected':''}>${k}</option>`).join('')}</select></label>
+   <label class="f"><span>메모·반려 사유</span><input type="text" id="h-note"></label>
+   <div id="h-calc" class="ok"></div>
+   <div class="navb"><button class="btn" id="h-rej">반려</button><button class="btn p" id="h-ok">보상 확정</button></div></div>`:`<div class="card"><b>거점 확인 결과</b><div class="muted">재계량 ${esc(r.hub?.kg)}kg · ${esc(r.hub?.test)} · ${esc(r.hub?.ref||r.ref)} · 보상 ${won(r.reward)}원 · 감축 ${f2(r.credit)}t ${r.hub?.note?'· '+esc(r.hub.note):''}</div></div>`}`;
+ $('#hq-back').onclick=()=>{HQ.open=null;drawHQ()};
+ if(r.status!=='sent')return;
+ const t=$('#h-test');t.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;for(const x of t.children)x.setAttribute('aria-pressed',x===c);calc()};
+ const calc=()=>{const kg=Math.min(+$('#h-kgv').value||0,+w.kg||0),ref=$('#h-ref').value;$('#h-calc').textContent=`확정 무게 ${f2(kg)}kg (현장·재계량 중 적은 값) → 보상 ${won(reward(kg))}원 · 감축 ${f2(credit(kg,ref))} tCO₂e`;return {kg,ref}};
+ $('#h-kgv').oninput=calc;$('#h-ref').onchange=calc;calc();
+ const decide=async st=>{
+  const {kg,ref}=calc(),test=[...t.children].find(x=>x.getAttribute('aria-pressed')==='true').textContent,note=$('#h-note').value.trim();
+  if(st==='ok'&&test==='부적합')return toast('부적합 건은 반려해 주세요');
+  if(st==='rej'&&!note)return toast('반려 사유를 적어주세요');
+  const upd={...r,status:st,hub:{kg,test,ref,note,by:uid,at:Date.now()},reward:st==='ok'?reward(kg):0,credit:st==='ok'?credit(kg,ref):0};
+  try{
+   await db.doc('techs/'+r.uid+'/recs/'+r.id).set(upd);
+   toast(st==='ok'?'보상 확정! 기사 앱에 바로 표시돼요':'반려 처리했어요');syncBoard();HQ.open=null;drawHQ();
+  }catch(e){toast('저장하지 못했어요')}
+ };
+ $('#h-ok').onclick=()=>decide('ok');$('#h-rej').onclick=()=>decide('rej');
+}
+function drawQR(){
+ const b=$('#hqBody');b.onclick=null;
+ b.innerHTML=`<div class="card"><h3 style="font-size:20px;margin-bottom:10px">회수용기 QR 라벨 만들기</h3>
+  <div class="row"><label class="f"><span>냉매</span><select id="g-ref">${Object.keys(REF).map(k=>`<option>${k}</option>`).join('')}</select></label><label class="f"><span>빈 용기 무게(kg)</span><input type="number" id="g-tare" step="0.1" value="12.4"></label></div>
+  <div class="row"><label class="f"><span>시작 번호</span><input type="number" id="g-from" value="1" min="1"></label><label class="f"><span>장수</span><input type="number" id="g-n" value="6" min="1" max="60"></label></div>
+  <div class="row"><button class="btn p" id="g-make">라벨 만들기</button>${dl?'<button class="btn" id="g-save">SVG로 저장</button>':''}</div>
+  <div class="qrs" id="g-out"></div></div>`;
+ let codes=[];
+ const make=()=>{const ref=$('#g-ref').value,tare=+$('#g-tare').value||0,from=+$('#g-from').value||1,n=Math.min(60,+$('#g-n').value||1);
+  codes=[...Array(n)].map((_,i)=>{const no=String(from+i).padStart(4,'0');return {id:`NZ-${refCode(ref)}-${no}`,ref,raw:`NAENGZERO:CYL:${refCode(ref)}-${no}:T${tare}`,tare}});
+  $('#g-out').innerHTML=codes.map(c=>`<div>${qrSvg(c.raw)}${esc(c.id)}<br><span style="font-weight:500">${esc(c.ref)} · 빈 용기 ${c.tare}kg</span></div>`).join('')};
+ $('#g-make').onclick=make;make();
+ const sv=$('#g-save');if(sv)sv.onclick=async()=>{
+  const cols=3,cw=240,ch=290;const rows=Math.ceil(codes.length/cols);
+  const parts=codes.map((c,i)=>{const q=qrcode(0,'M');q.addData(c.raw);q.make();const n=q.getModuleCount(),cs=180/n;let rects='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))rects+=`<rect x="${(x*cs).toFixed(2)}" y="${(y*cs).toFixed(2)}" width="${(cs+.05).toFixed(2)}" height="${(cs+.05).toFixed(2)}"/>`;
+   const gx=(i%cols)*cw,gy=Math.floor(i/cols)*ch;return `<g transform="translate(${gx},${gy})"><rect x="6" y="6" width="${cw-12}" height="${ch-12}" rx="14" fill="#fff" stroke="#18212a" stroke-width="3"/><g transform="translate(30,24)" fill="#18212a">${rects}</g><text x="${cw/2}" y="232" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="18">${esc(c.id)}</text><text x="${cw/2}" y="258" text-anchor="middle" font-family="sans-serif" font-size="14">${esc(c.ref)} · 빈 용기 ${c.tare}kg · 냉제로</text></g>`}).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${cols*cw}" height="${rows*ch}" viewBox="0 0 ${cols*cw} ${rows*ch}"><rect width="100%" height="100%" fill="#fff"/>${parts}</svg>`;
+  try{await dl.save({filename:'냉제로_용기QR라벨.svg',data:new Blob([svg],{type:'image/svg+xml'})})}catch(e){toast('저장하지 못했어요')}
+ };
+}
+function drawSet(){
+ const b=$('#hqBody');b.onclick=null;
+ b.innerHTML=`<div class="card"><h3 style="font-size:20px;margin-bottom:10px">보상 기준</h3>
+  <label class="f"><span>회수 냉매 유통가(원/kg)</span><input type="number" id="c-unit" value="${cfg.unit}"></label>
+  <label class="f"><span>보상 비율(%)</span><input type="number" id="c-rate" value="${Math.round(cfg.rate*100)}" min="0" max="99"><small>100% 미만으로 두어 신품 냉매를 섞는 일을 막습니다</small></label>
+  <label class="f"><span>크레딧 인정률(%)</span><input type="number" id="c-rec" value="${Math.round(cfg.recog*100)}"></label>
+  <label class="chk"><input type="checkbox" id="c-cpon" ${cfg.couponOn?'checked':''}><span>첫 회수 배달의민족 쿠폰 이벤트 진행</span></label>
+  <label class="f"><span>쿠폰 상품</span><input type="text" id="c-cpamt" value="${esc(cfg.couponItem)}"></label>
+  <button class="btn p w" id="c-save">저장</button></div>`;
+ $('#c-save').onclick=async()=>{const n={unit:+$('#c-unit').value||0,rate:Math.min(.99,(+$('#c-rate').value||0)/100),recog:(+$('#c-rec').value||0)/100,couponOn:$('#c-cpon').checked,couponItem:$('#c-cpamt').value.trim()||'치킨 + 치즈볼'};
+  try{await db.doc('config/main').set(n);cfg={...cfg,...n};toast('보상 기준을 바꿨어요. 새 기록부터 적용돼요')}catch(e){toast('저장하지 못했어요')}};
+}
+
+/* ---------- 첫 회수 이벤트 ---------- */
+function renderEvt(){
+ const el=$('#h-evt');if(!el)return;
+ if(!cfg.couponOn){el.innerHTML='';return}
+ const sent=recent.find(r=>r.coupon),ok=recent.find(r=>r.status==='ok'),any=recent.find(r=>r.status!=='rej');
+ const amt=cfg.couponItem+' 쿠폰';
+ let o,t,m;
+ if(sent){o={eyes:'star',mouth:'open',arms:'up',fx:['gift','sparkle']};t='치킨 쿠폰 보냈어요!';m='등록한 휴대폰 문자를 확인해 주세요. 맛있게 드세요!'}
+ else if(ok){o={eyes:'happy',mouth:'grin',arms:'hug',fx:['gift']};t='쿠폰 발송 준비 중';m=`첫 회수 확인 완료! 배달의민족 ${amt}을 곧 문자로 보내드려요`}
+ else if(any){o={eyes:'big',mouth:'smile',arms:'wave',fx:['gift']};t='첫 회수 이벤트 응모 완료';m=`거점 확인을 통과하면 배달의민족 ${amt}을 보내드려요`}
+ else{o={eyes:'star',mouth:'open',arms:'up',fx:['gift']};t='첫 회수하면 치킨 + 치즈볼!';m=`첫 회수 기록을 보내면 배달의민족 ${amt} 증정`}
+ el.innerHTML=`<div class="c">${nz(o)}</div><div><b>${t}</b><span>${m}</span><small>기사 1인당 1회 · 거점 확인 통과 건 기준 · 냉제로 자체 이벤트</small></div>`;
+}
+function drawCoupon(){
+ const b=$('#hqBody');b.onclick=null;
+ const rows=HQ.techs.map(t=>{const ok=HQ.recs.filter(r=>r.uid===t.uid&&r.status==='ok').sort((a,c)=>a.createdAt-c.createdAt);const sent=HQ.recs.find(r=>r.uid===t.uid&&r.coupon);return {t,first:ok[0],sent}}).filter(x=>x.first);
+ const todo=rows.filter(x=>!x.sent),done=rows.filter(x=>x.sent);
+ b.innerHTML=`<div class="card"><h3 style="font-size:20px;margin-bottom:4px">배달의민족 쿠폰 발송</h3><div class="muted" style="margin-bottom:8px">첫 회수가 보상 확정된 기사 · ${cfg.couponOn?esc(cfg.couponItem):'이벤트 꺼짐'}</div>
+ ${todo.length?todo.map(x=>{const p=x.t.profile||{};return `<div class="ar"><div><b>${esc(p.name)} · ${esc(p.phone)}</b><br><span>${esc(p.company)} · 첫 회수 ${esc(x.first.id)}</span></div><button class="btn y" data-u="${esc(x.t.uid)}" style="min-height:44px">발송 완료</button></div>`}).join(''):'<div class="muted">보낼 쿠폰이 없어요</div>'}</div>
+ ${done.length?`<div class="card"><b>발송 완료 ${done.length}명</b>${done.map(x=>`<div class="ar"><div><b>${esc((x.t.profile||{}).name)}</b><br><span>${esc((x.t.profile||{}).phone)}</span></div><span>${dt(x.sent.coupon.sentAt)}</span></div>`).join('')}</div>`:''}`;
+ b.onclick=async e=>{const k=e.target.closest('button[data-u]');if(!k)return;const x=todo.find(y=>y.t.uid===k.dataset.u);if(!x)return;k.disabled=true;
+  try{await db.doc('techs/'+x.t.uid+'/recs/'+x.first.id).set({...x.first,coupon:{sentAt:Date.now(),by:uid,item:cfg.couponItem}});toast('발송 완료로 표시했어요. 기사 앱에 바로 떠요')}catch(err){k.disabled=false;toast('저장하지 못했어요')}};
+}
+
+/* ---------- 랭킹 ---------- */
+let BOARD=[];const RK={per:'m',by:'kg',area:false};
+const ymk=t=>{const d=new Date(t);return d.getFullYear()+pad(d.getMonth()+1)};
+const mask=n=>{n=String(n||'');return n.length<2?n+'○':n.length===2?n[0]+'○':n[0]+'○'.repeat(n.length-2)+n.slice(-1)};
+function rankRows(per=RK.per,by=RK.by,area=RK.area){
+ const k=ymk(Date.now());
+ let rows=BOARD.map(b=>({...b,v:(per==='m'?(b.months||{})[k]:b.total)||{kg:0,co2:0,n:0}})).filter(r=>r.v.n>0);
+ if(area&&profile)rows=rows.filter(r=>r.area===profile.area);
+ return rows.sort((a,b)=>b.v[by]-a.v[by]||b.v.n-a.v.n);
+}
+const who=r=>r.uid===uid?(profile?profile.name:r.name)+' (나)':mask(r.name);
+const val=(r,by)=>by==='kg'?f1(r.v.kg)+'kg':f2(r.v.co2)+'t';
+function renderRankCard(){
+ const el=$('#h-rank');if(!el)return;
+ const rows=rankRows('m','kg',false),i=rows.findIndex(r=>r.uid===uid);
+ const top=rows[0];
+ el.innerHTML=`<div class="n">${i>=0?(i+1)+'위':'-'}</div><div style="flex:1"><b>이번 달 회수 랭킹 ${i>=0?`· ${rows.length}명 중`:''}</b><span>${top?`1위 ${esc(who(top))} ${val(top,'kg')}`:'이번 달 첫 1위를 차지해 보세요'}${i>0?` · 1위까지 ${f1(top.v.kg-rows[i].v.kg)}kg`:''}</span></div><span style="font-weight:700;color:var(--deep)">전체 보기 ›</span>`;
+ el.onclick=()=>show('rank');
+}
+function renderRank(){
+ put('#rkNz',{eyes:'big',mouth:'grin',arms:'up',fx:['crown1']});
+ const chips=(el,items,key)=>{el.innerHTML=items.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${String(RK[key])===String(k)}">${t}</button>`).join('');el.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;RK[key]=key==='area'?c.dataset.k==='true':c.dataset.k;renderRank()}};
+ chips($('#rk-per'),[['m','이번 달'],['all','누적']],'per');
+ const by=$('#rk-by');chips(by,[['kg','회수량'],['co2','감축량']],'by');
+ by.insertAdjacentHTML('beforeend',`<button class="chip" id="rk-area" aria-pressed="${RK.area}">${esc(profile?profile.area:'')} 지역만</button>`);
+ $('#rk-area').onclick=()=>{RK.area=!RK.area;renderRank()};
+ const rows=rankRows();
+ $('#rk-demo').classList.toggle('hide',!DEMO);
+ if(!db&&!DEMO){$('#rk-pod').innerHTML='';$('#rk-list').innerHTML='<div class="muted">서버에 연결되면 랭킹이 보여요</div>';return}
+ const P=[1,0,2].map(i=>rows[i]?{r:rows[i],i}:null);
+ const face=[{eyes:'star',mouth:'open',arms:'up'},{eyes:'happy',mouth:'grin',arms:'wave'},{eyes:'happy',mouth:'smile',arms:'hip'}];
+ $('#rk-pod').innerHTML=rows.length?P.map(x=>x?`<div class="st${x.i+1}"><div class="c">${nz({...face[x.i],fx:['crown'+(x.i+1)],tier:tierOf((x.r.total||{}).kg).i})}</div><div class="bl">${x.i+1}위<b>${val(x.r,RK.by)}</b></div><div class="nm">${esc(who(x.r))}</div></div>`:'<div></div>').join(''):'';
+ $('#rk-list').innerHTML=rows.length?rows.map((r,i)=>`<div class="rk${r.uid===uid?' me':''}"><div class="no">${i+1}</div><div><b>${esc(who(r))}<span class="tpill" style="background:${tierOf((r.total||{}).kg).c};color:${tInk(tierOf((r.total||{}).kg).i)}">${tierOf((r.total||{}).kg).full}</span></b><span>${esc(r.company)} · ${esc(r.area)} · ${r.v.n}건</span></div><div class="v">${val(r,RK.by)}</div></div>`).join('')+(rows.find(r=>r.uid===uid)?'':'<div class="muted" style="padding:10px 6px">내 회수가 거점 확인을 통과하면 랭킹에 올라가요</div>'):'<div class="muted">아직 집계된 회수가 없어요. 첫 1위의 주인공이 되어 보세요!</div>';
+}
+let syncT=null;
+function syncBoard(){
+ if(!isAdmin||!db)return;clearTimeout(syncT);
+ syncT=setTimeout(async()=>{
+  for(const t of HQ.techs){
+   const u=t.uid;if(!u)continue;
+   const ok=HQ.recs.filter(r=>r.uid===u&&r.status==='ok');
+   const total={kg:0,co2:0,n:0},months={};
+   for(const r of ok){const k=ymk(r.createdAt);months[k]=months[k]||{kg:0,co2:0,n:0};for(const o of [total,months[k]]){o.kg+=(r.hub&&r.hub.kg)||0;o.co2+=r.credit||0;o.n++}}
+   const rd=o=>{o.kg=Math.round(o.kg*100)/100;o.co2=Math.round(o.co2*1000)/1000};rd(total);Object.values(months).forEach(rd);
+   const p=t.profile||{};const doc={uid:u,name:p.name||'',company:p.company||'',area:p.area||'',total,months};
+   const old=BOARD.find(b=>b.uid===u);
+   if(!old&&!ok.length)continue;
+   if(old&&JSON.stringify({uid:old.uid,name:old.name,company:old.company,area:old.area,total:old.total,months:old.months})===JSON.stringify(doc))continue;
+   try{await db.doc('board/'+u).set({...doc,at:Date.now()})}catch(e){}
+  }
+ },1200);
+}
+
+/* ---------- 시작 ---------- */
+function boot(){
+ renderReg();
+ show(profile?'home':'reg');
+ if(DEMO){online=true;const n=$('#net');n.textContent='시연 모드';n.classList.add('on');BOARD=demoBoard();return}
+ connect();
+}
+function demoBoard(){
+ const k=ymk(Date.now());
+ const P=[['김민수','한빛냉동','대전',142.6,486,212.4,11],['이서연','서연공조','대전',118.2,331,160.0,9],['박준호','준호설비','세종',96.4,233,121.5,8],['최유진','개인','대전',71.8,178,83.2,6],['한도윤','도윤에어텍','충남',64.0,412,98.7,5],['오세훈','세훈냉열','대전',52.5,96,70.1,4],['윤하늘','하늘공조','충북',38.9,61,44.6,3],['장민재','개인','대전',24.3,24.3,31.0,2],['서지아','지아설비','세종',12.7,12.7,15.8,1]];
+ return P.map(([name,company,area,mkg,tkg,mco2,n],i)=>({uid:'demo'+i,name,company,area,total:{kg:tkg,co2:tkg*mco2/mkg,n:n*3},months:{[k]:{kg:mkg,co2:mco2,n}}}));
+}
+window.__nzConfirm=()=>demoConfirm(window.__nzLast);
+function demoConfirm(id){
+ const r=recent.find(x=>x.id===id);if(!r||r.status==='ok')return;
+ r.status='ok';r.coupon=Date.now();ls.set('recent',recent);
+ const k=ymk(Date.now()),kg=recent.filter(x=>x.status==='ok').reduce((a,x)=>a+x.kg,0),co2=recent.filter(x=>x.status==='ok').reduce((a,x)=>a+x.credit,0);
+ BOARD=[...BOARD.filter(b=>b.uid!==uid),{uid,name:profile.name,company:profile.company,area:profile.area,total:{kg,co2,n:1},months:{[k]:{kg,co2,n:1}}}];
+ if(view==='home')renderHome();
+ popSticker(5,`${id} 거점 확인 완료! 보상 ${won(r.reward)}원 확정`);
+}
+window.addEventListener('online',()=>{if(db)flush()});
+}
+</script>
+</body>
+</html>
